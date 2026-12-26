@@ -10,10 +10,17 @@ export async function POST() {
       tag: 'mi-agenda-test',
     });
 
-    if (result.sent === 0) {
+    if (result.total === 0) {
       return NextResponse.json(
         { error: 'No hay dispositivos suscriptos todavía.' },
         { status: 404 }
+      );
+    }
+
+    if (result.sent === 0 && result.errors.length > 0) {
+      return NextResponse.json(
+        { error: `Falló el envío (${result.errors[0]})`, ...result },
+        { status: 500 }
       );
     }
 

@@ -124,7 +124,11 @@ export default function PushNotificationButton() {
       if (!res.ok) {
         throw new Error(data.error || 'Error enviando prueba');
       }
-      setStatusMsg('Notificación de prueba enviada.');
+      setStatusMsg(
+        `Enviada a ${data.sent}/${data.total} dispositivo(s).${
+          data.errors?.length ? ` Error: ${data.errors[0]}` : ''
+        }`
+      );
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : 'Error enviando prueba.');
     } finally {

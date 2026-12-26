@@ -48,11 +48,12 @@ export async function sendPushToAll(payload: PushPayload) {
 
   const subscriptions = (subs || []) as SubscriptionRow[];
   if (subscriptions.length === 0) {
-    return { sent: 0, removed: 0 };
+    return { total: 0, sent: 0, removed: 0, errors: [] as string[] };
   }
 
   let sent = 0;
   const expiredIds: string[] = [];
+  const errors: string[] = [];
 
   await Promise.all(
     subscriptions.map(async (sub) => {
@@ -67,10 +68,12 @@ export async function sendPushToAll(payload: PushPayload) {
         sent += 1;
       } catch (err: unknown) {
         const statusCode = (err as { statusCode?: number })?.statusCode;
+        const body = (err as { body?: string; message?: string })?.body || (err as Error)?.message || 'Error desconocido';
         if (statusCode === 404 || statusCode === 410) {
           expiredIds.push(sub.id);
         } else {
-          console.error('Error enviando push:', err);
+          console.error('Error enviando push:', statusCode, body);
+          errors.push(`${statusCode ?? 'ERR'}: ${body}`);
         }
       }
     })
@@ -80,5 +83,5 @@ export async function sendPushToAll(payload: PushPayload) {
     await supabase.from('push_subscriptions').delete().in('id', expiredIds);
   }
 
-  return { sent, removed: expiredIds.length };
+  return { total: subscriptions.length, sent, removed: expiredIds.length, errors };
 }
