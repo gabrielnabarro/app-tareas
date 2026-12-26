@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Check, Clock, Plus } from 'lucide-react';
 import { Category, Task } from '@/lib/types';
 import { occursOnDate } from '@/lib/recurrence';
@@ -33,10 +33,19 @@ export default function WeeklyGrid({
   onEditTask,
   onNewTaskOnDate,
 }: WeeklyGridProps) {
-  const todayStr = toISODate(new Date());
-  const [selectedMobileDay, setSelectedMobileDay] = useState(
-    weekDays.some((d) => toISODate(d) === todayStr) ? todayStr : toISODate(weekDays[0])
+  const [todayStr, setTodayStr] = useState('');
+  const [selectedMobileDay, setSelectedMobileDay] = useState(() =>
+    weekDays.length > 0 ? toISODate(weekDays[0]) : ''
   );
+
+  // Calcula "hoy" únicamente en el navegador para evitar el error de Next.js 16
+  useEffect(() => {
+    const today = toISODate(new Date());
+    setTodayStr(today);
+    if (weekDays.some((d) => toISODate(d) === today)) {
+      setSelectedMobileDay(today);
+    }
+  }, [weekDays]);
 
   const getCategory = (id: string | null) => categories.find((c) => c.id === id);
 
@@ -97,10 +106,12 @@ export default function WeeklyGrid({
   // Día seleccionado en Mobile
   const activeMobileDate =
     weekDays.find((d) => toISODate(d) === selectedMobileDay) || weekDays[0];
-  const activeMobileDateStr = toISODate(activeMobileDate);
-  const mobileTasks = tasks
-    .filter((t) => occursOnDate(t, activeMobileDate))
-    .sort((a, b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99'));
+  const activeMobileDateStr = activeMobileDate ? toISODate(activeMobileDate) : '';
+  const mobileTasks = activeMobileDate
+    ? tasks
+        .filter((t) => occursOnDate(t, activeMobileDate))
+        .sort((a, b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99'))
+    : [];
 
   return (
     <>
@@ -110,7 +121,7 @@ export default function WeeklyGrid({
         <div className="grid grid-cols-7 gap-1 bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800">
           {weekDays.map((day) => {
             const dStr = toISODate(day);
-            const isToday = dStr === todayStr;
+            const isToday = todayStr !== '' && dStr === todayStr;
             const isSelected = dStr === activeMobileDateStr;
             const hasTasks = tasks.some((t) => occursOnDate(t, day));
 
@@ -160,7 +171,7 @@ export default function WeeklyGrid({
       <div className="hidden md:flex lg:grid lg:grid-cols-7 gap-3 overflow-x-auto pb-4">
         {weekDays.map((day) => {
           const dStr = toISODate(day);
-          const isToday = dStr === todayStr;
+          const isToday = todayStr !== '' && dStr === todayStr;
           const dayTasks = tasks
             .filter((t) => occursOnDate(t, day))
             .sort((a, b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99'));

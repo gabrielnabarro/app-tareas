@@ -33,23 +33,24 @@ export default function TaskModal({
   initialTask,
   defaultDate,
 }: TaskModalProps) {
-  const todayStr = new Date().toISOString().split('T')[0];
-
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [categoryId, setCategoryId] = useState<string>('');
   const [dueTime, setDueTime] = useState('');
   const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>('once');
-  const [startDate, setStartDate] = useState(defaultDate || todayStr);
+  const [startDate, setStartDate] = useState(defaultDate || '');
   const [daysOfWeek, setDaysOfWeek] = useState<number[]>([1, 3, 5]);
   const [dayOfMonth, setDayOfMonth] = useState<number>(1);
   const [intervalDays, setIntervalDays] = useState<number>(3);
   const [customDates, setCustomDates] = useState<string[]>([]);
-  const [newCustomDate, setNewCustomDate] = useState(defaultDate || todayStr);
+  const [newCustomDate, setNewCustomDate] = useState(defaultDate || '');
   const [saving, setSaving] = useState(false);
 
+  // Calcula "hoy" únicamente en el navegador para evitar el error de prerenderizado en Next.js 16
   useEffect(() => {
     if (isOpen) {
+      const todayStr = new Date().toISOString().split('T')[0];
+
       if (initialTask) {
         setTitle(initialTask.title);
         setNotes(initialTask.notes || '');
@@ -61,6 +62,7 @@ export default function TaskModal({
         setDayOfMonth(initialTask.day_of_month || 1);
         setIntervalDays(initialTask.interval_days || 3);
         setCustomDates(initialTask.custom_dates || []);
+        setNewCustomDate(defaultDate || todayStr);
       } else {
         setTitle('');
         setNotes('');
@@ -72,9 +74,10 @@ export default function TaskModal({
         setDayOfMonth(new Date().getDate());
         setIntervalDays(3);
         setCustomDates([]);
+        setNewCustomDate(defaultDate || todayStr);
       }
     }
-  }, [isOpen, initialTask, defaultDate, categories, todayStr]);
+  }, [isOpen, initialTask, defaultDate, categories]);
 
   if (!isOpen) return null;
 
