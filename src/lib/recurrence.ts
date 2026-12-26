@@ -1,6 +1,6 @@
 import { Task } from './types';
 
-function toISODate(date: Date): string {
+export function toISODate(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
@@ -8,12 +8,20 @@ function toISODate(date: Date): string {
 }
 
 export function occursOnDate(task: Task, targetDate: Date): boolean {
+  if (task.is_archived) return false;
+
   const targetStr = toISODate(targetDate);
+
+  if (task.recurrence_type === 'custom') {
+    return Array.isArray(task.custom_dates) && task.custom_dates.includes(targetStr);
+  }
+
+  if (!task.start_date) return false;
+
   const start = new Date(`${task.start_date}T00:00:00`);
   const target = new Date(`${targetStr}T00:00:00`);
 
-  if (task.is_archived) return false;
-  if (target < start && task.recurrence_type !== 'custom') return false;
+  if (Number.isNaN(start.getTime()) || target < start) return false;
 
   switch (task.recurrence_type) {
     case 'once':
@@ -35,9 +43,6 @@ export function occursOnDate(task: Task, targetDate: Date): boolean {
       const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
       return diffDays >= 0 && diffDays % task.interval_days === 0;
     }
-
-    case 'custom':
-      return Array.isArray(task.custom_dates) && task.custom_dates.includes(targetStr);
 
     default:
       return false;

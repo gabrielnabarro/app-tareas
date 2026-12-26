@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Check, Clock, Plus } from 'lucide-react';
 import { Category, Task } from '@/lib/types';
-import { occursOnDate } from '@/lib/recurrence';
+import { occursOnDate, toISODate } from '@/lib/recurrence';
 
 interface WeeklyGridProps {
   weekDays: Date[];
@@ -16,13 +16,6 @@ interface WeeklyGridProps {
 }
 
 const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-
-function toISODate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 export default function WeeklyGrid({
   weekDays,

@@ -22,6 +22,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -43,11 +44,18 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setErrorMsg(null);
     const [catRes, taskRes, compRes] = await Promise.all([
       supabase.from('categories').select('*').order('sort_order'),
       supabase.from('tasks').select('*').eq('is_archived', false),
       supabase.from('task_completions').select('*'),
     ]);
+
+    const firstError = catRes.error || taskRes.error || compRes.error;
+    if (firstError) {
+      console.error('Error cargando datos de Supabase:', firstError);
+      setErrorMsg(`Error al cargar datos: ${firstError.message}`);
+    }
 
     if (catRes.data) setCategories(catRes.data as Category[]);
     if (taskRes.data) setTasks(taskRes.data as Task[]);
@@ -81,33 +89,44 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     const key = `${taskId}_${dateStr}`;
     const alreadyDone = completionsSet.has(key);
 
-    if (alreadyDone) {
-      await supabase
-        .from('task_completions')
-        .delete()
-        .eq('task_id', taskId)
-        .eq('completed_date', dateStr);
-    } else {
-      await supabase.from('task_completions').insert({
-        task_id: taskId,
-        completed_date: dateStr,
-      });
+    const { error } = alreadyDone
+      ? await supabase
+          .from('task_completions')
+          .delete()
+          .eq('task_id', taskId)
+          .eq('completed_date', dateStr)
+      : await supabase.from('task_completions').insert({
+          task_id: taskId,
+          completed_date: dateStr,
+        });
+
+    if (error) {
+      console.error('Error actualizando completado:', error);
+      setErrorMsg(`No se pudo actualizar la tarea: ${error.message}`);
+      return;
     }
     await loadData();
   };
 
   const handleSaveTask = async (taskData: Partial<Task>) => {
-    if (taskData.id) {
-      const { id, ...rest } = taskData;
-      await supabase.from('tasks').update(rest).eq('id', id);
-    } else {
-      await supabase.from('tasks').insert(taskData);
+    const { id, ...rest } = taskData;
+    const { error } = id
+      ? await supabase.from('tasks').update(rest).eq('id', id)
+      : await supabase.from('tasks').insert({ ...rest, is_archived: false });
+
+    if (error) {
+      console.error('Error guardando tarea en Supabase:', error);
+      throw new Error(error.message);
     }
     await loadData();
   };
 
   const handleDeleteTask = async (taskId: string) => {
-    await supabase.from('tasks').delete().eq('id', taskId);
+    const { error } = await supabase.from('tasks').delete().eq('id', taskId);
+    if (error) {
+      console.error('Error eliminando tarea:', error);
+      throw new Error(error.message);
+    }
     await loadData();
   };
 
@@ -166,6 +185,19 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
             </button>
           </div>
         </header>
+
+        {/* Error de Supabase */}
+        {errorMsg && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+            <span>{errorMsg}</span>
+            <button
+              onClick={() => setErrorMsg(null)}
+              className="text-red-500 hover:text-red-700"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* Buscador general */}
         <div className="relative">

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
 import { Category, RecurrenceType, Task } from '@/lib/types';
+import { toISODate } from '@/lib/recurrence';
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -45,11 +46,13 @@ export default function TaskModal({
   const [customDates, setCustomDates] = useState<string[]>([]);
   const [newCustomDate, setNewCustomDate] = useState(defaultDate || '');
   const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Calcula "hoy" únicamente en el navegador para evitar el error de prerenderizado en Next.js 16
   useEffect(() => {
     if (isOpen) {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = toISODate(new Date());
+      setErrorMsg(null);
 
       if (initialTask) {
         setTitle(initialTask.title);
@@ -100,6 +103,33 @@ export default function TaskModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+    setErrorMsg(null);
+
+    if (recurrenceType !== 'custom' && !startDate) {
+      setErrorMsg('Seleccioná una fecha.');
+      return;
+    }
+
+    if (recurrenceType === 'weekly' && daysOfWeek.length === 0) {
+      setErrorMsg('Seleccioná al menos un día de la semana.');
+      return;
+    }
+
+    // Si eligió "Fechas específicas" pero no apretó "+ Sumar", incluimos la fecha del input
+    const effectiveCustomDates =
+      recurrenceType === 'custom'
+        ? customDates.length > 0
+          ? customDates
+          : newCustomDate
+          ? [newCustomDate]
+          : []
+        : null;
+
+    if (recurrenceType === 'custom' && (!effectiveCustomDates || effectiveCustomDates.length === 0)) {
+      setErrorMsg('Agregá al menos una fecha específica.');
+      return;
+    }
+
     setSaving(true);
     try {
       await onSave({
@@ -109,13 +139,17 @@ export default function TaskModal({
         category_id: categoryId || null,
         due_time: dueTime ? `${dueTime}:00` : null,
         recurrence_type: recurrenceType,
-        start_date: startDate,
+        start_date: startDate || toISODate(new Date()),
         days_of_week: recurrenceType === 'weekly' ? daysOfWeek : null,
         day_of_month: recurrenceType === 'monthly' ? dayOfMonth : null,
         interval_days: recurrenceType === 'interval' ? intervalDays : null,
-        custom_dates: recurrenceType === 'custom' ? customDates : null,
+        custom_dates: effectiveCustomDates,
       });
       onClose();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'No se pudo guardar la tarea. Revisá la conexión.'
+      );
     } finally {
       setSaving(false);
     }
@@ -139,6 +173,11 @@ export default function TaskModal({
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
+          {errorMsg && (
+            <div className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300">
+              {errorMsg}
+            </div>
+          )}
           <div>
             <input
               type="text"
@@ -312,8 +351,15 @@ export default function TaskModal({
               <button
                 type="button"
                 onClick={async () => {
-                  await onDelete(initialTask.id);
-                  onClose();
+                  setErrorMsg(null);
+                  try {
+                    await onDelete(initialTask.id);
+                    onClose();
+                  } catch (err) {
+                    setErrorMsg(
+                      err instanceof Error ? err.message : 'No se pudo eliminar la tarea.'
+                    );
+                  }
                 }}
                 className="flex items-center gap-1.5 text-sm font-medium text-red-600 hover:text-red-700 px-3 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30"
               >
