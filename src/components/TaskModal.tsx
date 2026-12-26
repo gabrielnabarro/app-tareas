@@ -1,0 +1,344 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { X, Plus, Trash2 } from 'lucide-react';
+import { Category, RecurrenceType, Task } from '@/lib/types';
+
+interface TaskModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (taskData: Partial<Task>) => Promise<void>;
+  onDelete?: (taskId: string) => Promise<void>;
+  categories: Category[];
+  initialTask?: Task | null;
+  defaultDate?: string;
+}
+
+const WEEK_DAYS = [
+  { id: 1, label: 'L' },
+  { id: 2, label: 'M' },
+  { id: 3, label: 'X' },
+  { id: 4, label: 'J' },
+  { id: 5, label: 'V' },
+  { id: 6, label: 'S' },
+  { id: 7, label: 'D' },
+];
+
+export default function TaskModal({
+  isOpen,
+  onClose,
+  onSave,
+  onDelete,
+  categories,
+  initialTask,
+  defaultDate,
+}: TaskModalProps) {
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  const [title, setTitle] = useState('');
+  const [notes, setNotes] = useState('');
+  const [categoryId, setCategoryId] = useState<string>('');
+  const [dueTime, setDueTime] = useState('');
+  const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>('once');
+  const [startDate, setStartDate] = useState(defaultDate || todayStr);
+  const [daysOfWeek, setDaysOfWeek] = useState<number[]>([1, 3, 5]);
+  const [dayOfMonth, setDayOfMonth] = useState<number>(1);
+  const [intervalDays, setIntervalDays] = useState<number>(3);
+  const [customDates, setCustomDates] = useState<string[]>([]);
+  const [newCustomDate, setNewCustomDate] = useState(defaultDate || todayStr);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (initialTask) {
+        setTitle(initialTask.title);
+        setNotes(initialTask.notes || '');
+        setCategoryId(initialTask.category_id || '');
+        setDueTime(initialTask.due_time ? initialTask.due_time.slice(0, 5) : '');
+        setRecurrenceType(initialTask.recurrence_type);
+        setStartDate(initialTask.start_date);
+        setDaysOfWeek(initialTask.days_of_week || []);
+        setDayOfMonth(initialTask.day_of_month || 1);
+        setIntervalDays(initialTask.interval_days || 3);
+        setCustomDates(initialTask.custom_dates || []);
+      } else {
+        setTitle('');
+        setNotes('');
+        setCategoryId(categories[0]?.id || '');
+        setDueTime('');
+        setRecurrenceType('once');
+        setStartDate(defaultDate || todayStr);
+        setDaysOfWeek([1, 3, 5]);
+        setDayOfMonth(new Date().getDate());
+        setIntervalDays(3);
+        setCustomDates([]);
+      }
+    }
+  }, [isOpen, initialTask, defaultDate, categories, todayStr]);
+
+  if (!isOpen) return null;
+
+  const toggleWeekDay = (dayId: number) => {
+    setDaysOfWeek((prev) =>
+      prev.includes(dayId) ? prev.filter((d) => d !== dayId) : [...prev, dayId].sort()
+    );
+  };
+
+  const addCustomDate = () => {
+    if (newCustomDate && !customDates.includes(newCustomDate)) {
+      setCustomDates((prev) => [...prev, newCustomDate].sort());
+    }
+  };
+
+  const removeCustomDate = (dateToRemove: string) => {
+    setCustomDates((prev) => prev.filter((d) => d !== dateToRemove));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setSaving(true);
+    try {
+      await onSave({
+        id: initialTask?.id,
+        title: title.trim(),
+        notes: notes.trim(),
+        category_id: categoryId || null,
+        due_time: dueTime ? `${dueTime}:00` : null,
+        recurrence_type: recurrenceType,
+        start_date: startDate,
+        days_of_week: recurrenceType === 'weekly' ? daysOfWeek : null,
+        day_of_month: recurrenceType === 'monthly' ? dayOfMonth : null,
+        interval_days: recurrenceType === 'interval' ? intervalDays : null,
+        custom_dates: recurrenceType === 'custom' ? customDates : null,
+      });
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
+          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            {initialTask ? 'Editar tarea' : 'Nueva tarea'}
+          </h2>
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
+          <div>
+            <input
+              type="text"
+              required
+              placeholder="Ej: Pipeta gata, Rutina piernas, Revisar Siebel..."
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-4 py-3 text-base text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-zinc-500 mb-1">Lista</label>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Sin lista</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-500 mb-1">Hora (opcional)</label>
+              <input
+                type="time"
+                value={dueTime}
+                onChange={(e) => setDueTime(e.target.value)}
+                className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+
+          {/* Frecuencia */}
+          <div>
+            <label className="block text-xs font-medium text-zinc-500 mb-1">Frecuencia</label>
+            <select
+              value={recurrenceType}
+              onChange={(e) => setRecurrenceType(e.target.value as RecurrenceType)}
+              className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="once">Una sola vez</option>
+              <option value="weekly">Semanal (elegir días)</option>
+              <option value="monthly">Mensual (día fijo del mes)</option>
+              <option value="interval">Cada N días</option>
+              <option value="custom">Fechas específicas (sin frecuencia)</option>
+            </select>
+          </div>
+
+          {/* Configuraciones dinámicas */}
+          {recurrenceType !== 'custom' && (
+            <div>
+              <label className="block text-xs font-medium text-zinc-500 mb-1">
+                {recurrenceType === 'once' ? 'Fecha' : 'Fecha de inicio'}
+              </label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          )}
+
+          {recurrenceType === 'weekly' && (
+            <div>
+              <label className="block text-xs font-medium text-zinc-500 mb-2">Repetir los días:</label>
+              <div className="flex justify-between gap-1.5">
+                {WEEK_DAYS.map((day) => {
+                  const active = daysOfWeek.includes(day.id);
+                  return (
+                    <button
+                      key={day.id}
+                      type="button"
+                      onClick={() => toggleWeekDay(day.id)}
+                      className={`flex-1 py-2 rounded-xl text-sm font-semibold transition ${
+                        active
+                          ? 'bg-blue-600 text-white shadow-sm'
+                          : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
+                      }`}
+                    >
+                      {day.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {recurrenceType === 'monthly' && (
+            <div>
+              <label className="block text-xs font-medium text-zinc-500 mb-1">Día del mes (1–31)</label>
+              <input
+                type="number"
+                min={1}
+                max={31}
+                value={dayOfMonth}
+                onChange={(e) => setDayOfMonth(Number(e.target.value))}
+                className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          )}
+
+          {recurrenceType === 'interval' && (
+            <div>
+              <label className="block text-xs font-medium text-zinc-500 mb-1">Repetir cada cuántos días</label>
+              <input
+                type="number"
+                min={1}
+                value={intervalDays}
+                onChange={(e) => setIntervalDays(Number(e.target.value))}
+                className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          )}
+
+          {recurrenceType === 'custom' && (
+            <div className="space-y-2">
+              <label className="block text-xs font-medium text-zinc-500">Agregar fechas puntuales</label>
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  value={newCustomDate}
+                  onChange={(e) => setNewCustomDate(e.target.value)}
+                  className="flex-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
+                />
+                <button
+                  type="button"
+                  onClick={addCustomDate}
+                  className="px-3 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1 text-sm font-medium"
+                >
+                  <Plus className="w-4 h-4" /> Sumar
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {customDates.map((d) => (
+                  <span
+                    key={d}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-medium"
+                  >
+                    {d}
+                    <button type="button" onClick={() => removeCustomDate(d)}>
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-medium text-zinc-500 mb-1">Notas</label>
+            <textarea
+              rows={2}
+              placeholder="Detalles adicionales..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            />
+          </div>
+
+          {/* Footer Buttons */}
+          <div className="flex items-center justify-between pt-2">
+            {initialTask && onDelete ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  await onDelete(initialTask.id);
+                  onClose();
+                }}
+                className="flex items-center gap-1.5 text-sm font-medium text-red-600 hover:text-red-700 px-3 py-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30"
+              >
+                <Trash2 className="w-4 h-4" /> Eliminar
+              </button>
+            ) : (
+              <div />
+            )}
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {saving ? 'Guardando...' : 'Guardar'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

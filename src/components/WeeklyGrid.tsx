@@ -1,0 +1,214 @@
+'use client';
+
+import { useState } from 'react';
+import { Check, Clock, Plus } from 'lucide-react';
+import { Category, Task } from '@/lib/types';
+import { occursOnDate } from '@/lib/recurrence';
+
+interface WeeklyGridProps {
+  weekDays: Date[];
+  tasks: Task[];
+  categories: Category[];
+  completionsSet: Set<string>; // formato "taskId_YYYY-MM-DD"
+  onToggleComplete: (taskId: string, dateStr: string) => void;
+  onEditTask: (task: Task) => void;
+  onNewTaskOnDate: (dateStr: string) => void;
+}
+
+const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+function toISODate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export default function WeeklyGrid({
+  weekDays,
+  tasks,
+  categories,
+  completionsSet,
+  onToggleComplete,
+  onEditTask,
+  onNewTaskOnDate,
+}: WeeklyGridProps) {
+  const todayStr = toISODate(new Date());
+  const [selectedMobileDay, setSelectedMobileDay] = useState(
+    weekDays.some((d) => toISODate(d) === todayStr) ? todayStr : toISODate(weekDays[0])
+  );
+
+  const getCategory = (id: string | null) => categories.find((c) => c.id === id);
+
+  const renderTaskCard = (task: Task, dateStr: string) => {
+    const completed = completionsSet.has(`${task.id}_${dateStr}`);
+    const cat = getCategory(task.category_id);
+
+    return (
+      <div
+        key={`${task.id}-${dateStr}`}
+        className={`group flex items-start gap-2.5 p-2.5 rounded-xl border transition ${
+          completed
+            ? 'bg-zinc-50/70 dark:bg-zinc-900/40 border-zinc-200/60 dark:border-zinc-800/60 opacity-60'
+            : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-xs hover:border-blue-400/60'
+        }`}
+      >
+        <button
+          onClick={() => onToggleComplete(task.id, dateStr)}
+          className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${
+            completed ? 'border-transparent text-white' : 'hover:scale-105'
+          }`}
+          style={{
+            borderColor: completed ? 'transparent' : cat?.color || '#007AFF',
+            backgroundColor: completed ? cat?.color || '#007AFF' : 'transparent',
+          }}
+        >
+          {completed && <Check className="w-3 h-3 stroke-[3]" />}
+        </button>
+
+        <div className="flex-1 min-w-0 cursor-pointer" onClick={() => onEditTask(task)}>
+          <p
+            className={`text-sm font-medium leading-snug break-words ${
+              completed ? 'line-through text-zinc-400' : 'text-zinc-900 dark:text-zinc-100'
+            }`}
+          >
+            {task.title}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+            {task.due_time && (
+              <span className="inline-flex items-center gap-0.5 text-[11px] text-zinc-500">
+                <Clock className="w-3 h-3" /> {task.due_time.slice(0, 5)}
+              </span>
+            )}
+            {cat && (
+              <span
+                className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md"
+                style={{ backgroundColor: `${cat.color}18`, color: cat.color }}
+              >
+                {cat.name}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Día seleccionado en Mobile
+  const activeMobileDate =
+    weekDays.find((d) => toISODate(d) === selectedMobileDay) || weekDays[0];
+  const activeMobileDateStr = toISODate(activeMobileDate);
+  const mobileTasks = tasks
+    .filter((t) => occursOnDate(t, activeMobileDate))
+    .sort((a, b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99'));
+
+  return (
+    <>
+      {/* VISTA MOBILE (< 768px) */}
+      <div className="md:hidden space-y-4">
+        {/* Tira de días tipo iOS */}
+        <div className="grid grid-cols-7 gap-1 bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800">
+          {weekDays.map((day) => {
+            const dStr = toISODate(day);
+            const isToday = dStr === todayStr;
+            const isSelected = dStr === activeMobileDateStr;
+            const hasTasks = tasks.some((t) => occursOnDate(t, day));
+
+            return (
+              <button
+                key={dStr}
+                onClick={() => setSelectedMobileDay(dStr)}
+                className={`flex flex-col items-center py-2 rounded-xl transition ${
+                  isSelected
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : isToday
+                    ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
+                    : 'text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                <span className="text-[10px] font-medium uppercase">{DAY_NAMES[day.getDay()]}</span>
+                <span className="text-sm font-bold mt-0.5">{day.getDate()}</span>
+                <span
+                  className={`w-1 h-1 rounded-full mt-1 ${
+                    hasTasks ? (isSelected ? 'bg-white' : 'bg-blue-500') : 'bg-transparent'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Lista de tareas del día seleccionado */}
+        <div className="space-y-2.5">
+          {mobileTasks.length === 0 ? (
+            <div className="text-center py-10 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700">
+              <p className="text-sm text-zinc-500">Sin tareas para este día</p>
+              <button
+                onClick={() => onNewTaskOnDate(activeMobileDateStr)}
+                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue-600"
+              >
+                <Plus className="w-4 h-4" /> Agregar tarea
+              </button>
+            </div>
+          ) : (
+            mobileTasks.map((t) => renderTaskCard(t, activeMobileDateStr))
+          )}
+        </div>
+      </div>
+
+      {/* VISTA TABLET (md: scroll horizontal) y PC (lg: 7 columnas) */}
+      <div className="hidden md:flex lg:grid lg:grid-cols-7 gap-3 overflow-x-auto pb-4">
+        {weekDays.map((day) => {
+          const dStr = toISODate(day);
+          const isToday = dStr === todayStr;
+          const dayTasks = tasks
+            .filter((t) => occursOnDate(t, day))
+            .sort((a, b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99'));
+
+          return (
+            <div
+              key={dStr}
+              className={`min-w-[230px] lg:min-w-0 flex flex-col rounded-2xl border p-3 min-h-[420px] ${
+                isToday
+                  ? 'bg-blue-50/40 dark:bg-blue-950/15 border-blue-300 dark:border-blue-800/70'
+                  : 'bg-zinc-50/70 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-3 pb-2 border-b border-zinc-200/70 dark:border-zinc-800">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`text-xs font-semibold uppercase ${
+                      isToday ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-500'
+                    }`}
+                  >
+                    {DAY_NAMES[day.getDay()]}
+                  </span>
+                  <span
+                    className={`w-7 h-7 flex items-center justify-center rounded-full text-sm font-bold ${
+                      isToday
+                        ? 'bg-blue-600 text-white'
+                        : 'text-zinc-800 dark:text-zinc-200'
+                    }`}
+                  >
+                    {day.getDate()}
+                  </span>
+                </div>
+                <button
+                  onClick={() => onNewTaskOnDate(dStr)}
+                  className="p-1 rounded-lg hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-500"
+                  title="Agregar tarea este día"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2 flex-1">
+                {dayTasks.map((t) => renderTaskCard(t, dStr))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
