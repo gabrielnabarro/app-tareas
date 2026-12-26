@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { occursOnDate } from '@/lib/recurrence';
 import { Task } from '@/lib/types';
-export const dynamic = 'force-dynamic';
 
 export async function GET() {
   // Para el widget usamos las variables de entorno en el servidor
