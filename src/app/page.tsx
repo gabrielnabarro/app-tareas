@@ -15,7 +15,7 @@ function getMonday(date: Date): Date {
 }
 
 export default function HomePage() {
-  const [currentMonday, setCurrentMonday] = useState<Date>(() => getMonday(new Date()));
+const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [completions, setCompletions] = useState<TaskCompletion[]>([]);
@@ -27,7 +27,13 @@ export default function HomePage() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [defaultModalDate, setDefaultModalDate] = useState<string | undefined>(undefined);
 
+  // Calcula la fecha recién en el navegador del usuario
+  useEffect(() => {
+    setCurrentMonday(getMonday(new Date()));
+  }, []);
+
   const weekDays = useMemo(() => {
+    if (!currentMonday) return [];
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(currentMonday);
       d.setDate(currentMonday.getDate() + i);
@@ -106,15 +112,18 @@ export default function HomePage() {
   };
 
   const shiftWeek = (offsetDays: number) => {
+    if (!currentMonday) return;
     const next = new Date(currentMonday);
     next.setDate(next.getDate() + offsetDays);
     setCurrentMonday(next);
   };
 
-  const monthTitle = currentMonday.toLocaleDateString('es-AR', {
-    month: 'long',
-    year: 'numeric',
-  });
+  const monthTitle = currentMonday
+    ? currentMonday.toLocaleDateString('es-AR', {
+        month: 'long',
+        year: 'numeric',
+      })
+    : '';
 
   return (
     <main className="min-h-screen bg-zinc-100/70 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 p-4 md:p-6">
@@ -208,8 +217,8 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* Grilla Semanal Responsive */}
-        {loading ? (
+  {/* Grilla Semanal Responsive */}
+        {loading || !currentMonday || weekDays.length === 0 ? (
           <div className="text-center py-20 text-sm text-zinc-500">Cargando agenda...</div>
         ) : (
           <WeeklyGrid
