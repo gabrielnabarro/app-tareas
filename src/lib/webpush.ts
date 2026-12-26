@@ -1,0 +1,84 @@
+import webpush from 'web-push';
+import { createClient } from '@supabase/supabase-js';
+
+export interface PushPayload {
+  title: string;
+  body: string;
+  url?: string;
+  tag?: string;
+}
+
+interface SubscriptionRow {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
+export function getServerSupabase() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
+
+function ensureVapidConfigured() {
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const subject = process.env.VAPID_SUBJECT || 'mailto:admin@mi-agenda.local';
+
+  if (!publicKey || !privateKey) {
+    throw new Error('Faltan NEXT_PUBLIC_VAPID_PUBLIC_KEY o VAPID_PRIVATE_KEY en las variables de entorno.');
+  }
+
+  webpush.setVapidDetails(subject, publicKey, privateKey);
+}
+
+export async function sendPushToAll(payload: PushPayload) {
+  ensureVapidConfigured();
+  const supabase = getServerSupabase();
+
+  const { data: subs, error } = await supabase
+    .from('push_subscriptions')
+    .select('id, endpoint, p256dh, auth');
+
+  if (error) {
+    throw new Error(`Error leyendo push_subscriptions: ${error.message}`);
+  }
+
+  const subscriptions = (subs || []) as SubscriptionRow[];
+  if (subscriptions.length === 0) {
+    return { sent: 0, removed: 0 };
+  }
+
+  let sent = 0;
+  const expiredIds: string[] = [];
+
+  await Promise.all(
+    subscriptions.map(async (sub) => {
+      try {
+        await webpush.sendNotification(
+          {
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.p256dh, auth: sub.auth },
+          },
+          JSON.stringify(payload)
+        );
+        sent += 1;
+      } catch (err: unknown) {
+        const statusCode = (err as { statusCode?: number })?.statusCode;
+        if (statusCode === 404 || statusCode === 410) {
+          expiredIds.push(sub.id);
+        } else {
+          console.error('Error enviando push:', err);
+        }
+      }
+    })
+  );
+
+  if (expiredIds.length > 0) {
+    await supabase.from('push_subscriptions').delete().in('id', expiredIds);
+  }
+
+  return { sent, removed: expiredIds.length };
+}

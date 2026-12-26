@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { Category, Task, TaskCompletion } from '@/lib/types';
 import WeeklyGrid from '@/components/WeeklyGrid';
 import TaskModal from '@/components/TaskModal';
+import PushNotificationButton from '@/components/PushNotificationButton';
 
 function getMonday(date: Date): Date {
   const d = new Date(date);
@@ -154,7 +155,8 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
             <p className="text-sm text-zinc-500 capitalize">{monthTitle}</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <PushNotificationButton />
             <button
               onClick={() => shiftWeek(-7)}
               className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
