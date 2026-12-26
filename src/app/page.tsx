@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Plus, Search, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Category, Task, TaskCompletion } from '@/lib/types';
 import WeeklyGrid from '@/components/WeeklyGrid';
+import AllTasksList from '@/components/AllTasksList';
 import TaskModal from '@/components/TaskModal';
 import PushNotificationButton from '@/components/PushNotificationButton';
 
@@ -21,6 +22,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [completions, setCompletions] = useState<TaskCompletion[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [dateFilter, setDateFilter] = useState<'week' | 'all_pending'>('week');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -146,7 +148,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     : '';
 
   return (
-    <main className="min-h-screen bg-zinc-100/70 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 p-4 md:p-6">
+    <main className="min-h-screen bg-zinc-100/70 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 p-4 md:p-6 pb-24">
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Header superior */}
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -157,34 +159,50 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
 
           <div className="flex flex-wrap items-center gap-2">
             <PushNotificationButton />
-            <button
-              onClick={() => shiftWeek(-7)}
-              className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => setCurrentMonday(getMonday(new Date()))}
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm font-medium hover:bg-zinc-50"
-            >
-              Hoy
-            </button>
-            <button
-              onClick={() => shiftWeek(7)}
-              className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => {
-                setEditingTask(null);
-                setDefaultModalDate(undefined);
-                setIsModalOpen(true);
-              }}
-              className="ml-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-sm"
-            >
-              <Plus className="w-4 h-4" /> Nueva
-            </button>
+            <div className="inline-flex rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1">
+              <button
+                onClick={() => setDateFilter('week')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  dateFilter === 'week'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                }`}
+              >
+                Semana
+              </button>
+              <button
+                onClick={() => setDateFilter('all_pending')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  dateFilter === 'all_pending'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                }`}
+              >
+                Todas las pendientes
+              </button>
+            </div>
+            {dateFilter === 'week' && (
+              <>
+                <button
+                  onClick={() => shiftWeek(-7)}
+                  className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => setCurrentMonday(getMonday(new Date()))}
+                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm font-medium hover:bg-zinc-50"
+                >
+                  Hoy
+                </button>
+                <button
+                  onClick={() => shiftWeek(7)}
+                  className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )}
           </div>
         </header>
 
@@ -251,9 +269,20 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
           ))}
         </div>
 
-  {/* Grilla Semanal Responsive */}
+        {/* Grilla Semanal o Todas las Pendientes */}
         {loading || !currentMonday || weekDays.length === 0 ? (
           <div className="text-center py-20 text-sm text-zinc-500">Cargando agenda...</div>
+        ) : dateFilter === 'all_pending' ? (
+          <AllTasksList
+            tasks={filteredTasks}
+            categories={categories}
+            completionsSet={completionsSet}
+            onToggleComplete={handleToggleComplete}
+            onEditTask={(task) => {
+              setEditingTask(task);
+              setIsModalOpen(true);
+            }}
+          />
         ) : (
           <WeeklyGrid
             weekDays={weekDays}
@@ -273,6 +302,19 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
           />
         )}
       </div>
+
+      {/* Botón flotante + Nueva tarea */}
+      <button
+        onClick={() => {
+          setEditingTask(null);
+          setDefaultModalDate(undefined);
+          setIsModalOpen(true);
+        }}
+        aria-label="Nueva tarea"
+        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 active:scale-95 transition flex items-center justify-center"
+      >
+        <Plus className="w-7 h-7" />
+      </button>
 
       {/* Modal de Tarea */}
       <TaskModal
