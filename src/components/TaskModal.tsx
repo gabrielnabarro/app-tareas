@@ -105,6 +105,11 @@ export default function TaskModal({
     if (!title.trim()) return;
     setErrorMsg(null);
 
+    if (!dueTime) {
+      setErrorMsg('Seleccioná una hora.');
+      return;
+    }
+
     if (recurrenceType !== 'custom' && !startDate) {
       setErrorMsg('Seleccioná una fecha.');
       return;
@@ -137,7 +142,7 @@ export default function TaskModal({
         title: title.trim(),
         notes: notes.trim(),
         category_id: categoryId || null,
-        due_time: dueTime ? `${dueTime}:00` : null,
+        due_time: `${dueTime}:00`,
         recurrence_type: recurrenceType,
         start_date: startDate || toISODate(new Date()),
         days_of_week: recurrenceType === 'weekly' ? daysOfWeek : null,
@@ -156,11 +161,16 @@ export default function TaskModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-modal-title"
+    >
+      <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+          <h2 id="task-modal-title" className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
             {initialTask ? 'Editar tarea' : 'Nueva tarea'}
           </h2>
           <button
@@ -182,7 +192,7 @@ export default function TaskModal({
             <input
               type="text"
               required
-              placeholder="Ej: Pipeta gata, Rutina piernas, Revisar Siebel..."
+              placeholder="Tarea"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-4 py-3 text-base text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -207,9 +217,10 @@ export default function TaskModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-500 mb-1">Hora (opcional)</label>
+              <label className="block text-xs font-medium text-zinc-500 mb-1">Hora</label>
               <input
                 type="time"
+                required
                 value={dueTime}
                 onChange={(e) => setDueTime(e.target.value)}
                 className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
