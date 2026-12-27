@@ -1,6 +1,6 @@
 'use client';
 
-import { Calendar, Check, Clock, Repeat } from 'lucide-react';
+import { Calendar, Check, Clock, Repeat, Trash2 } from 'lucide-react';
 import { Category, Task } from '@/lib/types';
 import { toISODate } from '@/lib/recurrence';
 
@@ -10,6 +10,7 @@ interface AllTasksListProps {
   completionsSet: Set<string>;
   onToggleComplete: (taskId: string, dateStr: string) => void;
   onEditTask: (task: Task) => void;
+  onDeleteTask: (taskId: string) => void;
 }
 
 const RECURRENCE_LABELS: Record<Task['recurrence_type'], string> = {
@@ -32,6 +33,7 @@ export default function AllTasksList({
   completionsSet,
   onToggleComplete,
   onEditTask,
+  onDeleteTask,
 }: AllTasksListProps) {
   const todayStr = toISODate(new Date());
   const getCategory = (id: string | null) => categories.find((c) => c.id === id);
@@ -122,6 +124,19 @@ export default function AllTasksList({
                 )}
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDeleteTask(task.id);
+              }}
+              aria-label="Eliminar tarea"
+              title="Eliminar tarea"
+              className="flex-shrink-0 p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
           </div>
         );
       })}

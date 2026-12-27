@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Check, Clock, Plus } from 'lucide-react';
+import { Check, Clock, Plus, Trash2 } from 'lucide-react';
 import { Category, Task } from '@/lib/types';
 import { occursOnDate, toISODate } from '@/lib/recurrence';
 
@@ -12,6 +12,7 @@ interface WeeklyGridProps {
   completionsSet: Set<string>; // formato "taskId_YYYY-MM-DD"
   onToggleComplete: (taskId: string, dateStr: string) => void;
   onEditTask: (task: Task) => void;
+  onDeleteTask: (taskId: string) => void;
   onNewTaskOnDate: (dateStr: string) => void;
 }
 
@@ -24,6 +25,7 @@ export default function WeeklyGrid({
   completionsSet,
   onToggleComplete,
   onEditTask,
+  onDeleteTask,
   onNewTaskOnDate,
 }: WeeklyGridProps) {
   const [todayStr, setTodayStr] = useState('');
@@ -92,6 +94,19 @@ export default function WeeklyGrid({
             )}
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDeleteTask(task.id);
+          }}
+          aria-label="Eliminar tarea"
+          title="Eliminar tarea"
+          className="flex-shrink-0 p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
       </div>
     );
   };

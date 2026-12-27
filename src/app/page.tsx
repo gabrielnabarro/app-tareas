@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Category, Task, TaskCompletion } from '@/lib/types';
 import WeeklyGrid from '@/components/WeeklyGrid';
@@ -128,6 +128,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     const { error } = await supabase.from('tasks').delete().eq('id', taskId);
     if (error) {
       console.error('Error eliminando tarea:', error);
+      setErrorMsg(`Error al eliminar tarea: ${error.message}`);
       throw new Error(error.message);
     }
     await loadData();
@@ -152,9 +153,20 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Header superior */}
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Mi Agenda</h1>
-            <p className="text-sm text-zinc-500 capitalize">{monthTitle}</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">Mi Agenda</h1>
+              <p className="text-sm text-zinc-500 capitalize">{monthTitle}</p>
+            </div>
+            <button
+              onClick={loadData}
+              disabled={loading}
+              aria-label="Refrescar agenda"
+              title="Refrescar"
+              className="sm:hidden p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -203,6 +215,15 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
                 </button>
               </>
             )}
+            <button
+              onClick={loadData}
+              disabled={loading}
+              aria-label="Refrescar agenda"
+              title="Refrescar"
+              className="hidden sm:inline-flex p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            </button>
           </div>
         </header>
 
@@ -282,6 +303,9 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
               setEditingTask(task);
               setIsModalOpen(true);
             }}
+            onDeleteTask={(taskId) => {
+              void handleDeleteTask(taskId).catch(() => {});
+            }}
           />
         ) : (
           <WeeklyGrid
@@ -293,6 +317,9 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
             onEditTask={(task) => {
               setEditingTask(task);
               setIsModalOpen(true);
+            }}
+            onDeleteTask={(taskId) => {
+              void handleDeleteTask(taskId).catch(() => {});
             }}
             onNewTaskOnDate={(dateStr) => {
               setEditingTask(null);
