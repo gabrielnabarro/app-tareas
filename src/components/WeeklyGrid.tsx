@@ -60,7 +60,7 @@ export default function WeeklyGrid({
         className={`group flex items-start gap-2.5 p-2.5 rounded-xl border transition ${
           completed
             ? 'bg-zinc-50/70 dark:bg-zinc-900/40 border-zinc-200/60 dark:border-zinc-800/60 opacity-60'
-            : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-xs hover:border-blue-400/60'
+            : 'bg-white dark:bg-[#11182f] border-zinc-200 dark:border-[#28324a] shadow-xs hover:border-indigo-400/60'
         }`}
       >
         <button
@@ -152,7 +152,7 @@ export default function WeeklyGrid({
         }}
       >
         {/* Tira de días tipo iOS */}
-        <div className="grid grid-cols-7 gap-1 bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800">
+        <div className="grid grid-cols-7 gap-1 bg-[#f1f1f5] dark:bg-[#10182f] p-1.5 rounded-2xl">
           {weekDays.map((day) => {
             const dStr = toISODate(day);
             const isToday = todayStr !== '' && dStr === todayStr;
@@ -165,10 +165,10 @@ export default function WeeklyGrid({
                 onClick={() => setSelectedMobileDay(dStr)}
                 className={`flex flex-col items-center py-2 rounded-xl transition ${
                   isSelected
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'bg-gradient-to-br from-[#6258ee] to-[#4f46dc] dark:bg-none dark:bg-[#11182f] text-white shadow-sm'
                     : isToday
                     ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
-                    : 'text-zinc-600 dark:text-zinc-400'
+                    : 'text-zinc-600 dark:text-zinc-300'
                 }`}
               >
                 <span className="text-[10px] font-medium uppercase">{DAY_NAMES[day.getDay()]}</span>

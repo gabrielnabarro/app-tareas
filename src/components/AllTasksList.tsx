@@ -54,7 +54,7 @@ export default function AllTasksList({
 
   if (pendingTasks.length === 0) {
     return (
-      <div className="text-center py-16 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700">
+      <div className="text-center py-16 bg-white dark:bg-[#11182f] rounded-2xl border border-dashed border-zinc-300 dark:border-[#28324a]">
         <p className="text-sm text-zinc-500">No hay tareas pendientes</p>
       </div>
     );
@@ -70,7 +70,7 @@ export default function AllTasksList({
         return (
           <div
             key={task.id}
-            className="flex items-start gap-3 p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs hover:border-blue-400/60 transition"
+            className="flex items-start gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#11182f] border border-zinc-200 dark:border-[#28324a] shadow-xs hover:border-indigo-400/60 transition"
           >
             <button
               onClick={() => onToggleComplete(task.id, targetDateStr)}

@@ -192,10 +192,9 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   };
 
   const monthTitle = currentMonday
-    ? currentMonday.toLocaleDateString('es-AR', {
-        month: 'long',
-        year: 'numeric',
-      })
+    ? `${currentMonday
+        .toLocaleDateString('es-AR', { month: 'short' })
+        .replace('.', '')} - ${currentMonday.getFullYear()}`
     : '';
 
   const avatarUrl =
@@ -231,37 +230,37 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   }
 
   return (
-    <main className="agenda-shell min-h-screen text-zinc-900 dark:text-zinc-100 p-4 md:p-6 pb-24">
-      <div className="max-w-7xl mx-auto space-y-5">
+    <main className="agenda-shell min-h-screen text-zinc-900 dark:text-zinc-100 px-4 py-5 md:p-6 pb-24">
+      <div className="max-w-7xl mx-auto space-y-4 md:space-y-5">
         {/* Header superior */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+        <header className="agenda-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start justify-between gap-3 w-full sm:w-auto">
+            <div className="flex items-start gap-3">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
                   alt=""
-                  className="w-11 h-11 rounded-2xl object-cover ring-2 ring-white dark:ring-zinc-800 shadow-sm"
+                  className="profile-avatar w-11 h-11 rounded-full object-cover shadow-sm"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-sm font-bold ring-2 ring-white dark:ring-zinc-800 shadow-sm">
+                <div className="profile-avatar w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-violet-700 text-white flex items-center justify-center text-sm font-bold shadow-sm">
                   {displayName.charAt(0).toUpperCase()}
                 </div>
               )}
               <div>
-                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 leading-tight">
+                <p className="profile-name text-sm font-semibold leading-tight mt-0.5">
                   {displayName}
                 </p>
-              <h1 className="text-2xl font-bold tracking-tight">Mi Agenda</h1>
-                <p className="text-sm text-zinc-500 capitalize">{monthTitle}</p>
+                <h1 className="agenda-title text-[34px] md:text-4xl font-bold leading-[0.95] mt-4 md:mt-2">Mi Agenda</h1>
+                <p className="text-sm font-semibold mt-1 capitalize">{monthTitle}</p>
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <PushNotificationButton />
-            <div className="inline-flex items-center gap-1 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 p-1 shadow-sm backdrop-blur">
+            <div className="header-actions inline-flex items-center gap-0.5 rounded-xl p-1">
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -291,10 +290,10 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
-            <div className="inline-flex rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1">
+            <div className="segmented-filter w-full sm:w-auto inline-flex rounded-[20px] p-1.5">
               <button
                 onClick={() => setDateFilter('week')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-[15px] text-sm font-semibold transition ${
                   dateFilter === 'week'
                     ? 'bg-blue-600 text-white'
                     : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -304,7 +303,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
               </button>
               <button
                 onClick={() => setDateFilter('all_pending')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-[15px] text-sm font-semibold transition ${
                   dateFilter === 'all_pending'
                     ? 'bg-blue-600 text-white'
                     : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -314,18 +313,18 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
               </button>
             </div>
             {dateFilter === 'week' && (
-              <div className="w-full sm:w-auto flex items-center justify-end gap-2 mt-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800 sm:mt-0 sm:pt-0 sm:border-t-0">
+              <div className="week-navigation w-full sm:w-auto flex items-center justify-end gap-3">
                 <button
                   onClick={() => shiftWeek(-7)}
                   aria-label="Semana anterior"
                   title="Semana anterior"
-                  className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
+                  className="week-arrow p-2"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={() => setCurrentMonday(getMonday(new Date()))}
-                  className="px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm font-medium hover:bg-zinc-50"
+                  className="week-today px-4 py-2 text-sm font-bold"
                 >
                   Hoy
                 </button>
@@ -333,7 +332,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
                   onClick={() => shiftWeek(7)}
                   aria-label="Semana siguiente"
                   title="Semana siguiente"
-                  className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
+                  className="week-arrow p-2"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -363,7 +362,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
             placeholder="Buscar tarea o nota..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="agenda-search w-full rounded-[15px] pl-10 pr-10 py-3 text-sm focus:outline-none"
           />
           {searchQuery && (
             <button
@@ -376,10 +375,10 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
         </div>
 
         {/* Filtros por categoría */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="category-strip flex items-center gap-2 overflow-x-auto pb-1">
           <button
             onClick={() => setSelectedCategory('all')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+            className={`category-pill px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${
               selectedCategory === 'all'
                 ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900'
                 : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
@@ -391,7 +390,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition border ${
+              className={`category-pill px-4 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${
                 selectedCategory === cat.id
                   ? 'text-white border-transparent'
                   : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
@@ -455,7 +454,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
           setIsModalOpen(true);
         }}
         aria-label="Nueva tarea"
-        className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 active:scale-95 transition flex items-center justify-center"
+        className="floating-add fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl text-white shadow-lg active:scale-95 transition flex items-center justify-center"
       >
         <Plus className="w-7 h-7" />
       </button>

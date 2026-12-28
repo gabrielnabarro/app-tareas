@@ -31,7 +31,7 @@ body {
   background:
     radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.10), transparent 24rem),
     radial-gradient(circle at 90% 12%, rgba(99, 102, 241, 0.08), transparent 22rem),
-    #f4f4f5;
+    #fbfbff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,6 +40,231 @@ body {
       radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.12), transparent 24rem),
       radial-gradient(circle at 90% 12%, rgba(99, 102, 241, 0.08), transparent 22rem),
       #09090b;
+  }
+}
+
+html.dark {
+  --background: #090f26;
+  --foreground: #f8fafc;
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: #090f26;
+}
+
+.dark .agenda-shell {
+  background:
+    radial-gradient(circle at 90% 0%, rgba(67, 56, 202, 0.14), transparent 22rem),
+    #090f26;
+}
+
+.agenda-title,
+.task-modal-title {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.035em;
+}
+
+.profile-avatar {
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.header-actions,
+.week-navigation,
+.week-arrow,
+.week-today {
+  color: #17182a;
+}
+
+.dark .header-actions,
+.dark .week-navigation,
+.dark .week-arrow,
+.dark .week-today {
+  color: #f8fafc;
+}
+
+.header-actions {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.dark .header-actions {
+  background: rgba(255, 255, 255, 0.04);
+  border: 0;
+  box-shadow: none;
+}
+
+.segmented-filter {
+  background: #f2f2f7;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+
+.dark .segmented-filter {
+  background: rgba(255, 255, 255, 0.10);
+  box-shadow: none;
+}
+
+.agenda-search {
+  background: #f1f1f5;
+  border: 1px solid transparent;
+  box-shadow: 0 7px 18px rgba(15, 23, 42, 0.02);
+}
+
+.dark .agenda-search {
+  background: rgba(255, 255, 255, 0.12);
+  color: #e5e7eb;
+}
+
+.category-pill {
+  background: #f1f1f5;
+  border: 0;
+  color: #20242f;
+}
+
+.dark .category-pill {
+  background: rgba(255, 255, 255, 0.10);
+  color: #f8fafc;
+}
+
+.category-pill.selected,
+.category-pill[class*="bg-zinc-900"] {
+  background: #17182a;
+  color: white;
+}
+
+.dark .category-pill.selected,
+.dark .category-pill[class*="dark:bg-white"] {
+  background: #f8fafc;
+  color: #17182a;
+}
+
+.floating-add {
+  background: linear-gradient(135deg, #6258ee, #4f46dc);
+}
+
+.dark .floating-add {
+  background: linear-gradient(135deg, #a58d5a, #7d6943);
+  color: #111827;
+}
+
+.task-modal {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .task-modal {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(67, 56, 202, 0.10), transparent 18rem),
+    #090f26;
+  border: 0;
+}
+
+.task-title-input,
+.task-native-control,
+.task-modal select,
+.task-modal textarea {
+  background: #f0f1f4;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: #17182a;
+}
+
+.task-title-input {
+  border-color: #5b55f2;
+  background: white;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.06);
+}
+
+.dark .task-title-input,
+.dark .task-native-control,
+.dark .task-modal select,
+.dark .task-modal textarea {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #f8fafc;
+}
+
+.dark .task-title-input {
+  border: 2px solid #6d61ed;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.task-field-label {
+  color: #626a78;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+}
+
+.dark .task-field-label {
+  color: #f1f5f9;
+}
+
+.category-choice {
+  background: #f1f1f5;
+  color: #1f2937;
+}
+
+.dark .category-choice {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+.category-choice.active {
+  background: #6258ee;
+  color: white;
+}
+
+.dark .category-choice.active {
+  background: #f1f5f9;
+  color: #17182a;
+}
+
+.task-save-button {
+  background: #6258ee;
+  color: white;
+  width: 100%;
+  min-height: 52px;
+}
+
+.dark .task-save-button {
+  background: #9a8354;
+  color: #111827;
+}
+
+.task-modal-actions {
+  margin-left: auto;
+}
+
+@media (max-width: 639px) {
+  .task-modal {
+    max-height: 94vh;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .task-modal-footer {
+    position: sticky;
+    bottom: 0;
+  }
+
+  .task-modal-actions {
+    width: 100%;
+  }
+
+  .task-modal-actions > button:first-child {
+    display: none;
+  }
+
+  .task-modal-actions > button:last-child {
+    width: 100%;
+  }
+
+  .task-modal-footer:has(> button) {
+    gap: 8px;
+  }
+
+  .task-modal-footer:has(> button) .task-modal-actions {
+    flex: 1;
   }
 }
 

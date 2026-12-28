@@ -162,15 +162,15 @@ export default function TaskModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="task-modal-title"
     >
-      <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div className="task-modal w-full max-w-lg rounded-t-[28px] sm:rounded-3xl bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
-          <h2 id="task-modal-title" className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-zinc-200/70 dark:border-zinc-800/70">
+          <h2 id="task-modal-title" className="task-modal-title text-3xl font-bold text-zinc-900 dark:text-zinc-100">
             {initialTask ? 'Editar tarea' : 'Nueva tarea'}
           </h2>
           <button
@@ -192,32 +192,44 @@ export default function TaskModal({
             <input
               type="text"
               required
-              placeholder="Tarea"
+              placeholder="¿Qué tenés que hacer?"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-4 py-3 text-base text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="task-title-input w-full rounded-xl px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-500 mb-1">Lista</label>
-            <select
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Sin lista</option>
+            <label className="task-field-label block text-sm font-semibold mb-2">Lista</label>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => setCategoryId('')}
+                className={`category-choice shrink-0 px-5 py-3 rounded-full text-sm font-bold ${
+                  !categoryId ? 'active' : ''
+                }`}
+              >
+                General
+              </button>
               {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategoryId(cat.id)}
+                  className={`category-choice shrink-0 px-5 py-3 rounded-full text-sm font-bold ${
+                    categoryId === cat.id ? 'active' : ''
+                  }`}
+                  style={categoryId === cat.id ? { backgroundColor: cat.color } : undefined}
+                >
                   {cat.name}
-                </option>
+                </button>
               ))}
-            </select>
+            </div>
           </div>
 
           <div className={`grid grid-cols-1 gap-3 ${recurrenceType !== 'custom' ? 'sm:grid-cols-2' : ''}`}>
-            <div>
-              <label className="block text-xs font-medium text-zinc-500 mb-1">Hora</label>
+            <div className="order-2 sm:order-2">
+              <label className="task-field-label block text-sm font-semibold mb-2">Hora</label>
               <div className="relative">
                 <input
                   type="time"
@@ -231,8 +243,8 @@ export default function TaskModal({
             </div>
 
             {recurrenceType !== 'custom' && (
-              <div>
-                <label className="block text-xs font-medium text-zinc-500 mb-1">
+              <div className="order-1 sm:order-1">
+                <label className="task-field-label block text-sm font-semibold mb-2">
                   {recurrenceType === 'once' ? 'Fecha' : 'Fecha de inicio'}
                 </label>
                 <div className="relative">
@@ -251,7 +263,7 @@ export default function TaskModal({
 
           {/* Frecuencia */}
           <div>
-            <label className="block text-xs font-medium text-zinc-500 mb-1">Frecuencia</label>
+            <label className="task-field-label block text-sm font-semibold mb-2">Frecuencia</label>
             <select
               value={recurrenceType}
               onChange={(e) => setRecurrenceType(e.target.value as RecurrenceType)}
@@ -356,7 +368,7 @@ export default function TaskModal({
           )}
 
           <div>
-            <label className="block text-xs font-medium text-zinc-500 mb-1">Notas</label>
+            <label className="task-field-label block text-sm font-semibold mb-2">Notas</label>
             <textarea
               rows={2}
               placeholder="Detalles adicionales..."
@@ -367,7 +379,7 @@ export default function TaskModal({
           </div>
 
           {/* Footer Buttons */}
-          <div className="flex items-center justify-between pt-2">
+          <div className="task-modal-footer flex items-center justify-between pt-2">
             {initialTask && onDelete ? (
               <button
                 type="button"
@@ -390,7 +402,7 @@ export default function TaskModal({
               <div />
             )}
 
-            <div className="flex gap-2">
+            <div className="task-modal-actions flex gap-2">
               <button
                 type="button"
                 onClick={onClose}
@@ -401,7 +413,7 @@ export default function TaskModal({
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="task-save-button px-5 py-3 rounded-xl text-sm font-bold disabled:opacity-50"
               >
                 {saving ? 'Guardando...' : 'Guardar'}
               </button>
