@@ -8,3 +8,15 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     flowType: 'pkce',
   },
 });
+
+export function getAuthCallbackUrl(): string {
+  if (typeof window === 'undefined') return '/auth/callback';
+
+  const hostname = window.location.hostname;
+  const origin =
+    hostname === 'localhost' || hostname === '127.0.0.1'
+      ? window.location.origin
+      : 'https://app-tareas-wine-nine.vercel.app';
+
+  return `${origin}/auth/callback`;
+}

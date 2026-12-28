@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { getAuthCallbackUrl, supabase } from '@/lib/supabase';
 import { CalendarDays, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 
 export default function AuthScreen() {
@@ -26,7 +26,7 @@ export default function AuthScreen() {
             email,
             password,
             options: {
-              emailRedirectTo: `${window.location.origin}/auth/callback`,
+              emailRedirectTo: getAuthCallbackUrl(),
             },
           });
 
@@ -45,7 +45,7 @@ export default function AuthScreen() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: getAuthCallbackUrl(),
       },
     });
     if (error) {
