@@ -80,7 +80,7 @@ export default function WeeklyGrid({
 
         <div className="flex-1 min-w-0 cursor-pointer" onClick={() => onEditTask(task)}>
           <p
-            className={`task-name font-bold leading-snug break-words ${
+            className={`task-name font-bold leading-snug ${
               completed ? 'line-through text-zinc-400' : 'text-zinc-900 dark:text-zinc-100'
             }`}
           >

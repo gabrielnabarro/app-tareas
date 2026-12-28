@@ -87,7 +87,7 @@ export default function AllTasksList({
             </button>
 
             <div className="flex-1 min-w-0 cursor-pointer" onClick={() => onEditTask(task)}>
-              <p className="task-name font-bold leading-snug break-words text-zinc-900 dark:text-zinc-100">
+              <p className="task-name font-bold leading-snug text-zinc-900 dark:text-zinc-100">
                 {task.title}
               </p>
 

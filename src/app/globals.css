@@ -370,6 +370,17 @@ body, html.dark body, .agenda-shell, .dark .agenda-shell { background: var(--bg)
 .progress-fill { background: var(--a); }
 .task-card.done { background: transparent; }
 .task-card.done .task-name { text-decoration: line-through; color: var(--m); }
+.task-card {
+  min-width: 0;
+}
+.task-card .task-name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal;
+  overflow-wrap: normal;
+}
 .dark .delete-button { color: #ff0000; }
 .floating-add, .dark .floating-add { background: var(--add-fill); color: var(--on); }
 .task-modal, .dark .task-modal { background: var(--s); }
