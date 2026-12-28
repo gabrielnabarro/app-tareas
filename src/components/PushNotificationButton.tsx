@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useState } from 'react';
 import { Bell, BellOff, LoaderCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { isNotificationAdmin } from '@/lib/admin';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -23,6 +24,7 @@ export default function PushNotificationButton() {
   const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [allowed, setAllowed] = useState(false);
 
   const subscribeAndSave = async (reg: ServiceWorkerRegistration) => {
     const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -60,8 +62,18 @@ export default function PushNotificationButton() {
   };
 
   useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setAllowed(isNotificationAdmin(data.user));
+    });
+
     if (
-      typeof window === 'undefined' ||
+      typeof window === 'undefined'
+    ) {
+      setPermission('unsupported');
+      return;
+    }
+
+    if (
       !('serviceWorker' in navigator) ||
       !('PushManager' in window) ||
       !('Notification' in window)
@@ -99,6 +111,11 @@ export default function PushNotificationButton() {
   }, []);
 
   const handleNotifications = async () => {
+    if (!allowed) {
+      window.alert('Las notificaciones están habilitadas únicamente para la cuenta principal de Gabriel Nabarro.');
+      return;
+    }
+
     if (permission === 'unsupported') {
       window.alert(
         'En iPhone, las notificaciones push funcionan desde Safari al agregar Mi Agenda a Inicio y ejecutar la app instalada. Chrome iOS no admite esta suscripción web push.'
@@ -142,6 +159,8 @@ export default function PushNotificationButton() {
   };
 
   const isEnabled = permission === 'granted' && subscribed;
+
+  if (!allowed) return null;
 
   return (
     <button

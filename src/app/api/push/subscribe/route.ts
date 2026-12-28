@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isNotificationAdmin } from '@/lib/admin';
 
 interface SubscribeBody {
   endpoint?: string;
@@ -38,6 +39,13 @@ export async function POST(req: Request) {
 
     if (authError || !user) {
       return NextResponse.json({ error: 'Sesión inválida' }, { status: 401 });
+    }
+
+    if (!isNotificationAdmin(user)) {
+      return NextResponse.json(
+        { error: 'Las notificaciones están habilitadas únicamente para la cuenta principal de Gabriel Nabarro.' },
+        { status: 403 }
+      );
     }
 
     const { error } = await supabase
