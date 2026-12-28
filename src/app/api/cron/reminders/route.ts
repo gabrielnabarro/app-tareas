@@ -91,6 +91,7 @@ export async function GET(req: Request) {
         body: task.notes ? task.notes : `Programada para las ${timeHHMM}`,
         url: '/',
         tag: `task-${task.id}-${dateStr}-${timeHHMM}`,
+        taskId: task.id,
       });
 
       if (pushResult.sent > 0) {

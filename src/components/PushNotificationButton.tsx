@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { supabase } from '@/lib/supabase';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -41,9 +42,15 @@ export default function PushNotificationButton() {
           applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
         }));
 
+      const { data } = await supabase.auth.getSession();
       await fetch('/api/push/subscribe', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(data.session?.access_token
+            ? { Authorization: `Bearer ${data.session.access_token}` }
+            : {}),
+        },
         body: JSON.stringify(subscription.toJSON()),
       });
     };

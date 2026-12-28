@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, Plus, RefreshCw, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Plus, RefreshCw, Search, X } from 'lucide-react';
+import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { Category, Task, TaskCompletion } from '@/lib/types';
 import WeeklyGrid from '@/components/WeeklyGrid';
 import AllTasksList from '@/components/AllTasksList';
 import TaskModal from '@/components/TaskModal';
 import PushNotificationButton from '@/components/PushNotificationButton';
+import AuthScreen from '@/components/AuthScreen';
 
 function getMonday(date: Date): Date {
   const d = new Date(date);
@@ -18,6 +20,8 @@ function getMonday(date: Date): Date {
 
 export default function HomePage() {
 const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [completions, setCompletions] = useState<TaskCompletion[]>([]);
@@ -36,6 +40,29 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     setCurrentMonday(getMonday(new Date()));
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!cancelled) {
+        setUser(data.session?.user ?? null);
+        setAuthLoading(false);
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, []);
+
   const weekDays = useMemo(() => {
     if (!currentMonday) return [];
     return Array.from({ length: 7 }, (_, i) => {
@@ -46,12 +73,13 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   }, [currentMonday]);
 
   const loadData = useCallback(async () => {
+    if (!user) return;
     setLoading(true);
     setErrorMsg(null);
     const [catRes, taskRes, compRes] = await Promise.all([
-      supabase.from('categories').select('*').order('sort_order'),
-      supabase.from('tasks').select('*').eq('is_archived', false),
-      supabase.from('task_completions').select('*'),
+      supabase.from('categories').select('*').eq('user_id', user.id).order('sort_order'),
+      supabase.from('tasks').select('*').eq('user_id', user.id).eq('is_archived', false),
+      supabase.from('task_completions').select('*').eq('user_id', user.id),
     ]);
 
     const firstError = catRes.error || taskRes.error || compRes.error;
@@ -64,11 +92,13 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     if (taskRes.data) setTasks(taskRes.data as Task[]);
     if (compRes.data) setCompletions(compRes.data as TaskCompletion[]);
     setLoading(false);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (user) {
+      void loadData();
+    }
+  }, [loadData, user]);
 
   const completionsSet = useMemo(() => {
     const set = new Set<string>();
@@ -101,6 +131,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
       : await supabase.from('task_completions').insert({
           task_id: taskId,
           completed_date: dateStr,
+          user_id: user?.id,
         });
 
     if (error) {
@@ -108,6 +139,18 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
       setErrorMsg(`No se pudo actualizar la tarea: ${error.message}`);
       return;
     }
+
+    if (!alreadyDone && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then((registration) => {
+          registration.active?.postMessage({
+            type: 'closeTaskNotification',
+            taskId,
+          });
+        })
+        .catch(() => {});
+    }
+
     await loadData();
   };
 
@@ -115,7 +158,11 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     const { id, ...rest } = taskData;
     const { error } = id
       ? await supabase.from('tasks').update(rest).eq('id', id)
-      : await supabase.from('tasks').insert({ ...rest, is_archived: false });
+      : await supabase.from('tasks').insert({
+          ...rest,
+          is_archived: false,
+          user_id: user?.id,
+        });
 
     if (error) {
       console.error('Error guardando tarea en Supabase:', error);
@@ -148,6 +195,18 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
       })
     : '';
 
+  if (authLoading) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-zinc-100 dark:bg-zinc-950">
+        <p className="text-sm text-zinc-500">Cargando...</p>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return <AuthScreen />;
+  }
+
   return (
     <main className="min-h-screen bg-zinc-100/70 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 p-4 md:p-6 pb-24">
       <div className="max-w-7xl mx-auto space-y-5">
@@ -171,6 +230,15 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
 
           <div className="flex flex-wrap items-center gap-2">
             <PushNotificationButton />
+            <button
+              type="button"
+              onClick={() => void supabase.auth.signOut()}
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+              className="inline-flex p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
             <div className="inline-flex rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1">
               <button
                 onClick={() => setDateFilter('week')}

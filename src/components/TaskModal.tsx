@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Plus, Trash2 } from 'lucide-react';
+import { CalendarDays, Clock, X, Plus, Trash2 } from 'lucide-react';
 import { Category, RecurrenceType, Task } from '@/lib/types';
 import { toISODate } from '@/lib/recurrence';
 
@@ -218,13 +218,16 @@ export default function TaskModal({
 
             <div>
               <label className="block text-xs font-medium text-zinc-500 mb-1">Hora</label>
-              <input
-                type="time"
-                required
-                value={dueTime}
-                onChange={(e) => setDueTime(e.target.value)}
-                className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+              <div className="relative">
+                <input
+                  type="time"
+                  required
+                  value={dueTime}
+                  onChange={(e) => setDueTime(e.target.value)}
+                  className="task-native-control w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <Clock className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
+              </div>
             </div>
           </div>
 
@@ -250,12 +253,16 @@ export default function TaskModal({
               <label className="block text-xs font-medium text-zinc-500 mb-1">
                 {recurrenceType === 'once' ? 'Fecha' : 'Fecha de inicio'}
               </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+              <div className="relative">
+                <input
+                  type="date"
+                  required
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="task-native-control w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <CalendarDays className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
+              </div>
             </div>
           )}
 
@@ -315,12 +322,16 @@ export default function TaskModal({
             <div className="space-y-2">
               <label className="block text-xs font-medium text-zinc-500">Agregar fechas puntuales</label>
               <div className="flex gap-2">
-                <input
-                  type="date"
-                  value={newCustomDate}
-                  onChange={(e) => setNewCustomDate(e.target.value)}
-                  className="flex-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
-                />
+                <div className="relative flex-1">
+                  <input
+                    type="date"
+                    required
+                    value={newCustomDate}
+                    onChange={(e) => setNewCustomDate(e.target.value)}
+                    className="task-native-control w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 py-2 text-sm text-zinc-900 dark:text-zinc-100"
+                  />
+                  <CalendarDays className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
+                </div>
                 <button
                   type="button"
                   onClick={addCustomDate}

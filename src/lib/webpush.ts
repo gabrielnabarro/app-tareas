@@ -6,6 +6,7 @@ export interface PushPayload {
   body: string;
   url?: string;
   tag?: string;
+  taskId?: string;
 }
 
 interface SubscriptionRow {

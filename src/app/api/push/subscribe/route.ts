@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerSupabase } from '@/lib/webpush';
+import { createClient } from '@supabase/supabase-js';
 
 interface SubscribeBody {
   endpoint?: string;
@@ -20,10 +20,32 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Suscripción inválida' }, { status: 400 });
     }
 
-    const supabase = getServerSupabase();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    const accessToken = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+
+    if (!accessToken) {
+      return NextResponse.json({ error: 'Se requiere iniciar sesión' }, { status: 401 });
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    });
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Sesión inválida' }, { status: 401 });
+    }
+
     const { error } = await supabase
       .from('push_subscriptions')
-      .upsert({ endpoint, p256dh, auth }, { onConflict: 'endpoint' });
+      .upsert(
+        { endpoint, p256dh, auth, user_id: user.id },
+        { onConflict: 'endpoint' }
+      );
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
@@ -45,11 +67,31 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Falta endpoint' }, { status: 400 });
     }
 
-    const supabase = getServerSupabase();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    const accessToken = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+
+    if (!accessToken) {
+      return NextResponse.json({ error: 'Se requiere iniciar sesión' }, { status: 401 });
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    });
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Sesión inválida' }, { status: 401 });
+    }
+
     const { error } = await supabase
       .from('push_subscriptions')
       .delete()
-      .eq('endpoint', body.endpoint);
+      .eq('endpoint', body.endpoint)
+      .eq('user_id', user.id);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });

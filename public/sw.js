@@ -14,6 +14,7 @@ self.addEventListener('push', (event) => {
     body: 'Tenés una tarea programada',
     url: '/',
     tag: 'mi-agenda-reminder',
+    taskId: null,
   };
 
   try {
@@ -29,14 +30,17 @@ self.addEventListener('push', (event) => {
       badge: '/icon-192.png',
       tag: payload.tag,
       renotify: true,
+      requireInteraction: true,
       vibrate: [200, 100, 200],
-      data: { url: payload.url || '/' },
+      data: {
+        url: payload.url || '/',
+        taskId: payload.taskId,
+      },
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
   const targetUrl = event.notification.data?.url || '/';
 
   event.waitUntil(
@@ -49,6 +53,20 @@ self.addEventListener('notificationclick', (event) => {
       if (self.clients.openWindow) {
         return self.clients.openWindow(targetUrl);
       }
+    })
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'closeTaskNotification' || !event.data.taskId) return;
+
+  event.waitUntil(
+    self.registration.getNotifications().then((notifications) => {
+      notifications.forEach((notification) => {
+        if (notification.data?.taskId === event.data.taskId) {
+          notification.close();
+        }
+      });
     })
   );
 });
