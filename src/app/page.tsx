@@ -198,6 +198,16 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
       })
     : '';
 
+  const avatarUrl =
+    (user?.user_metadata?.avatar_url as string | undefined) ||
+    (user?.user_metadata?.picture as string | undefined) ||
+    null;
+  const displayName =
+    (user?.user_metadata?.full_name as string | undefined) ||
+    (user?.user_metadata?.name as string | undefined) ||
+    user?.email?.split('@')[0] ||
+    'Usuario';
+
   if (authLoading) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-zinc-100 dark:bg-zinc-950">
@@ -211,37 +221,56 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   }
 
   return (
-    <main className="min-h-screen bg-zinc-100/70 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 p-4 md:p-6 pb-24">
+    <main className="agenda-shell min-h-screen text-zinc-900 dark:text-zinc-100 p-4 md:p-6 pb-24">
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Header superior */}
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt=""
+                  className="w-11 h-11 rounded-2xl object-cover ring-2 ring-white dark:ring-zinc-800 shadow-sm"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-sm font-bold ring-2 ring-white dark:ring-zinc-800 shadow-sm">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div>
+                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 leading-tight">
+                  {displayName}
+                </p>
               <h1 className="text-2xl font-bold tracking-tight">Mi Agenda</h1>
-              <p className="text-sm text-zinc-500 capitalize">{monthTitle}</p>
+                <p className="text-sm text-zinc-500 capitalize">{monthTitle}</p>
+              </div>
             </div>
-            <button
-              onClick={loadData}
-              disabled={loading}
-              aria-label="Refrescar agenda"
-              title="Refrescar"
-              className="sm:hidden p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <PushNotificationButton />
-            <button
-              type="button"
-              onClick={() => void supabase.auth.signOut()}
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-              className="inline-flex p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+            <div className="inline-flex items-center gap-1 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 p-1 shadow-sm backdrop-blur">
+              <button
+                onClick={loadData}
+                disabled={loading}
+                aria-label="Refrescar agenda"
+                title="Sincronizar"
+                className="inline-flex p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={() => void supabase.auth.signOut()}
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
+                className="inline-flex p-2 rounded-lg text-red-600/80 dark:text-red-400/90 hover:bg-red-50 dark:hover:bg-red-950/40"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
             <div className="inline-flex rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1">
               <button
                 onClick={() => setDateFilter('week')}
@@ -286,15 +315,6 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
                 </button>
               </>
             )}
-            <button
-              onClick={loadData}
-              disabled={loading}
-              aria-label="Refrescar agenda"
-              title="Refrescar"
-              className="hidden sm:inline-flex p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
           </div>
         </header>
 
@@ -385,6 +405,8 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
             categories={categories}
             completionsSet={completionsSet}
             onToggleComplete={handleToggleComplete}
+            onPreviousWeek={() => shiftWeek(-7)}
+            onNextWeek={() => shiftWeek(7)}
             onEditTask={(task) => {
               setEditingTask(task);
               setIsModalOpen(true);

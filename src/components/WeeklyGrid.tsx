@@ -14,6 +14,8 @@ interface WeeklyGridProps {
   onEditTask: (task: Task) => void;
   onDeleteTask: (taskId: string) => void;
   onNewTaskOnDate: (dateStr: string) => void;
+  onPreviousWeek: () => void;
+  onNextWeek: () => void;
 }
 
 const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -27,8 +29,12 @@ export default function WeeklyGrid({
   onEditTask,
   onDeleteTask,
   onNewTaskOnDate,
+  onPreviousWeek,
+  onNextWeek,
 }: WeeklyGridProps) {
   const [todayStr, setTodayStr] = useState('');
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [touchStartY, setTouchStartY] = useState<number | null>(null);
   const [selectedMobileDay, setSelectedMobileDay] = useState(() =>
     weekDays.length > 0 ? toISODate(weekDays[0]) : ''
   );
@@ -124,7 +130,27 @@ export default function WeeklyGrid({
   return (
     <>
       {/* VISTA MOBILE (< 768px) */}
-      <div className="md:hidden space-y-4">
+      <div
+        className="md:hidden space-y-4"
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          setTouchStartX(touch.clientX);
+          setTouchStartY(touch.clientY);
+        }}
+        onTouchEnd={(event) => {
+          if (touchStartX === null || touchStartY === null) return;
+          const touch = event.changedTouches[0];
+          const deltaX = touch.clientX - touchStartX;
+          const deltaY = touch.clientY - touchStartY;
+
+          if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (deltaX < 0) onNextWeek();
+            else onPreviousWeek();
+          }
+          setTouchStartX(null);
+          setTouchStartY(null);
+        }}
+      >
         {/* Tira de días tipo iOS */}
         <div className="grid grid-cols-7 gap-1 bg-white dark:bg-zinc-900 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800">
           {weekDays.map((day) => {

@@ -30,8 +30,28 @@ export async function GET() {
   const todayTasks = (tasks as (Task & { categories?: { name: string; color: string } })[]).filter(
     (task) => occursOnDate(task, today)
   );
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(today);
+    day.setDate(today.getDate() + index);
+    const date = toWidgetDate(day);
+    const dayTasks = (tasks as (Task & { categories?: { name: string; color: string } })[]).filter(
+      (task) => occursOnDate(task, day)
+    );
 
-  return NextResponse.json({
+    return {
+      date,
+      count: dayTasks.length,
+      tasks: dayTasks.map((task) => ({
+        id: task.id,
+        title: task.title,
+        due_time: task.due_time,
+        category: task.categories?.name ?? 'General',
+        color: task.categories?.color ?? '#007AFF',
+      })),
+    };
+  });
+
+  const response = NextResponse.json({
     date: todayStr,
     count: todayTasks.length,
     tasks: todayTasks.map((t) => ({
@@ -41,5 +61,15 @@ export async function GET() {
       category: t.categories?.name ?? 'General',
       color: t.categories?.color ?? '#007AFF',
     })),
+    week,
   });
+  response.headers.set('Cache-Control', 'no-store');
+  return response;
+}
+
+function toWidgetDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
