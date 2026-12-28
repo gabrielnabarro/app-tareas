@@ -199,23 +199,23 @@ export default function TaskModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-zinc-500 mb-1">Lista</label>
-              <select
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Sin lista</option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="block text-xs font-medium text-zinc-500 mb-1">Lista</label>
+            <select
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              className="w-full h-11 rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Sin lista</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
+          <div className={`grid grid-cols-1 gap-3 ${recurrenceType !== 'custom' ? 'sm:grid-cols-2' : ''}`}>
             <div>
               <label className="block text-xs font-medium text-zinc-500 mb-1">Hora</label>
               <div className="relative">
@@ -224,11 +224,29 @@ export default function TaskModal({
                   required
                   value={dueTime}
                   onChange={(e) => setDueTime(e.target.value)}
-                  className="task-native-control w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="task-native-control block h-11 w-full min-w-0 max-w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <Clock className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
               </div>
             </div>
+
+            {recurrenceType !== 'custom' && (
+              <div>
+                <label className="block text-xs font-medium text-zinc-500 mb-1">
+                  {recurrenceType === 'once' ? 'Fecha' : 'Fecha de inicio'}
+                </label>
+                <div className="relative">
+                  <input
+                    type="date"
+                    required
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="task-native-control block h-11 w-full min-w-0 max-w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <CalendarDays className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Frecuencia */}
@@ -246,25 +264,6 @@ export default function TaskModal({
               <option value="custom">Fechas específicas (sin frecuencia)</option>
             </select>
           </div>
-
-          {/* Configuraciones dinámicas */}
-          {recurrenceType !== 'custom' && (
-            <div>
-              <label className="block text-xs font-medium text-zinc-500 mb-1">
-                {recurrenceType === 'once' ? 'Fecha' : 'Fecha de inicio'}
-              </label>
-              <div className="relative">
-                <input
-                  type="date"
-                  required
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="task-native-control w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <CalendarDays className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
-              </div>
-            </div>
-          )}
 
           {recurrenceType === 'weekly' && (
             <div>
@@ -328,7 +327,7 @@ export default function TaskModal({
                     required
                     value={newCustomDate}
                     onChange={(e) => setNewCustomDate(e.target.value)}
-                    className="task-native-control w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 py-2 text-sm text-zinc-900 dark:text-zinc-100"
+                    className="task-native-control block h-11 w-full min-w-0 max-w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 text-sm text-zinc-900 dark:text-zinc-100"
                   />
                   <CalendarDays className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
                 </div>

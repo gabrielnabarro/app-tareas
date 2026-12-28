@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, LogOut, Plus, RefreshCw, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Moon, Plus, RefreshCw, Search, Sun, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { Category, Task, TaskCompletion } from '@/lib/types';
@@ -207,6 +207,16 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     (user?.user_metadata?.name as string | undefined) ||
     user?.email?.split('@')[0] ||
     'Usuario';
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    const isDark = root.classList.toggle('dark');
+    localStorage.setItem('mi_agenda_theme', isDark ? 'dark' : 'light');
+  };
+  const handleLogout = () => {
+    if (window.confirm('¿Querés cerrar tu sesión en Mi Agenda?')) {
+      void supabase.auth.signOut();
+    }
+  };
 
   if (authLoading) {
     return (
@@ -253,6 +263,16 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
             <PushNotificationButton />
             <div className="inline-flex items-center gap-1 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 p-1 shadow-sm backdrop-blur">
               <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Cambiar tema"
+                title="Cambiar tema"
+                className="inline-flex p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <Sun className="w-4 h-4 dark:hidden" />
+                <Moon className="hidden w-4 h-4 dark:block" />
+              </button>
+              <button
                 onClick={loadData}
                 disabled={loading}
                 aria-label="Refrescar agenda"
@@ -263,7 +283,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
               </button>
               <button
                 type="button"
-                onClick={() => void supabase.auth.signOut()}
+                onClick={handleLogout}
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
                 className="inline-flex p-2 rounded-lg text-red-600/80 dark:text-red-400/90 hover:bg-red-50 dark:hover:bg-red-950/40"
@@ -294,9 +314,11 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
               </button>
             </div>
             {dateFilter === 'week' && (
-              <>
+              <div className="w-full sm:w-auto flex items-center justify-end gap-2 mt-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800 sm:mt-0 sm:pt-0 sm:border-t-0">
                 <button
                   onClick={() => shiftWeek(-7)}
+                  aria-label="Semana anterior"
+                  title="Semana anterior"
                   className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -309,11 +331,13 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
                 </button>
                 <button
                   onClick={() => shiftWeek(7)}
+                  aria-label="Semana siguiente"
+                  title="Semana siguiente"
                   className="p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
-              </>
+              </div>
             )}
           </div>
         </header>
