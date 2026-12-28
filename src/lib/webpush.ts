@@ -35,13 +35,19 @@ function ensureVapidConfigured() {
   setVapidDetails(subject, publicKey, privateKey);
 }
 
-export async function sendPushToAll(payload: PushPayload) {
+export async function sendPushToAll(payload: PushPayload, userId?: string) {
   ensureVapidConfigured();
   const supabase = getServerSupabase();
 
-  const { data: subs, error } = await supabase
+  let subscriptionQuery = supabase
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth');
+
+  if (userId) {
+    subscriptionQuery = subscriptionQuery.eq('user_id', userId);
+  }
+
+  const { data: subs, error } = await subscriptionQuery;
 
   if (error) {
     throw new Error(`Error leyendo push_subscriptions: ${error.message}`);

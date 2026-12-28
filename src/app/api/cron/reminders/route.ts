@@ -92,7 +92,7 @@ export async function GET(req: Request) {
         url: '/',
         tag: `task-${task.id}-${dateStr}-${timeHHMM}`,
         taskId: task.id,
-      });
+      }, (task as Task & { user_id?: string }).user_id);
 
       if (pushResult.sent > 0) {
         notifiedCount += 1;
