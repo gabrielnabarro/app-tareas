@@ -70,11 +70,11 @@ export default function AllTasksList({
         return (
           <div
             key={task.id}
-            className="flex items-start gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#11182f] border border-zinc-200 dark:border-[#28324a] shadow-xs hover:border-indigo-400/60 transition"
+            className="task-card flex items-start gap-3 p-3 rounded-[18px] border transition"
           >
             <button
               onClick={() => onToggleComplete(task.id, targetDateStr)}
-              className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${
+              className={`flex-shrink-0 w-11 h-11 rounded-full border-2 flex items-center justify-center transition ${
                 completed ? 'border-transparent text-white' : 'hover:scale-105'
               }`}
               style={{
@@ -83,11 +83,11 @@ export default function AllTasksList({
               }}
               title="Marcar como completada"
             >
-              {completed && <Check className="w-3 h-3 stroke-[3]" />}
+              {completed && <Check className="w-4 h-4 stroke-[3]" />}
             </button>
 
             <div className="flex-1 min-w-0 cursor-pointer" onClick={() => onEditTask(task)}>
-              <p className="text-sm font-medium leading-snug break-words text-zinc-900 dark:text-zinc-100">
+              <p className="task-name font-bold leading-snug break-words text-zinc-900 dark:text-zinc-100">
                 {task.title}
               </p>
 
@@ -99,24 +99,24 @@ export default function AllTasksList({
 
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2">
                 {task.recurrence_type === 'once' && task.start_date ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+                  <span className="inline-flex items-center gap-1 task-meta text-[13px]">
                     <Calendar className="w-3 h-3" /> {formatDateAR(task.start_date)}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+                  <span className="inline-flex items-center gap-1 task-meta text-[13px]">
                     <Repeat className="w-3 h-3" /> {RECURRENCE_LABELS[task.recurrence_type]}
                   </span>
                 )}
 
                 {task.due_time && (
-                  <span className="inline-flex items-center gap-0.5 text-[11px] text-zinc-500">
+                  <span className="inline-flex items-center gap-0.5 task-meta text-[13px]">
                     <Clock className="w-3 h-3" /> {task.due_time.slice(0, 5)}
                   </span>
                 )}
 
                 {cat && (
                   <span
-                    className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md"
+                    className="task-category text-[13px] font-bold px-1.5 py-0.5 rounded-md"
                     style={{ backgroundColor: `${cat.color}18`, color: cat.color }}
                   >
                     {cat.name}
@@ -133,7 +133,7 @@ export default function AllTasksList({
               }}
               aria-label="Eliminar tarea"
               title="Eliminar tarea"
-              className="flex-shrink-0 p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+              className="delete-button flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
             >
               <Trash2 className="w-4 h-4" />
             </button>

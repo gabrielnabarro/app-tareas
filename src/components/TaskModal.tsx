@@ -169,8 +169,8 @@ export default function TaskModal({
     >
       <div className="task-modal w-full max-w-lg rounded-t-[28px] sm:rounded-3xl bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-5 border-b border-zinc-200/70 dark:border-zinc-800/70">
-          <h2 id="task-modal-title" className="task-modal-title text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+        <div className="flex items-center justify-between px-5 py-5 ">
+          <h2 id="task-modal-title" className="task-modal-title text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
             {initialTask ? 'Editar tarea' : 'Nueva tarea'}
           </h2>
           <button
@@ -219,7 +219,6 @@ export default function TaskModal({
                   className={`category-choice shrink-0 px-5 py-3 rounded-full text-sm font-bold ${
                     categoryId === cat.id ? 'active' : ''
                   }`}
-                  style={categoryId === cat.id ? { backgroundColor: cat.color } : undefined}
                 >
                   {cat.name}
                 </button>
@@ -227,7 +226,7 @@ export default function TaskModal({
             </div>
           </div>
 
-          <div className={`grid grid-cols-1 gap-3 ${recurrenceType !== 'custom' ? 'sm:grid-cols-2' : ''}`}>
+          <div className={`grid gap-3 ${recurrenceType !== 'custom' ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <div className="order-2 sm:order-2">
               <label className="task-field-label block text-sm font-semibold mb-2">Hora</label>
               <div className="relative">
@@ -415,7 +414,7 @@ export default function TaskModal({
                 disabled={saving}
                 className="task-save-button px-5 py-3 rounded-xl text-sm font-bold disabled:opacity-50"
               >
-                {saving ? 'Guardando...' : 'Guardar'}
+                {saving ? 'Guardando...' : 'Guardar tarea'}
               </button>
             </div>
           </div>

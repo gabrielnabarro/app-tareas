@@ -229,6 +229,75 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     return <AuthScreen />;
   }
 
+  const filters = (
+    <div className="space-y-3.5">
+            <div className="segmented-filter w-full sm:w-auto inline-flex rounded-[20px] p-1.5">
+              <button
+                onClick={() => setDateFilter('week')}
+                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-[15px] text-sm font-semibold transition ${
+                  dateFilter === 'week'
+                    ? 'segment-active'
+                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                }`}
+              >
+                Semana
+              </button>
+              <button
+                onClick={() => setDateFilter('all_pending')}
+                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-[15px] text-sm font-semibold transition ${
+                  dateFilter === 'all_pending'
+                    ? 'segment-active'
+                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                }`}
+              >
+                Todas las pendientes
+              </button>
+            </div>
+        {/* Buscador general */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Buscar tarea o nota..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="agenda-search w-full rounded-[15px] pl-10 pr-10 py-3 text-sm focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Filtros por categoría */}
+        <div className="category-strip flex items-center gap-2 overflow-x-auto pb-1">
+          <button
+            onClick={() => setSelectedCategory('all')}
+            className={`category-pill h-11 px-4 rounded-full font-bold whitespace-nowrap ${
+              selectedCategory === 'all' ? 'selected' : ''
+            }`}
+          >
+            Todas
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`category-pill h-11 px-4 rounded-full font-bold whitespace-nowrap ${
+                selectedCategory === cat.id ? 'selected' : ''
+              }`}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+    </div>
+  );
+
   return (
     <main className="agenda-shell min-h-screen text-zinc-900 dark:text-zinc-100 px-4 py-5 md:p-6 pb-24">
       <div className="max-w-7xl mx-auto space-y-4 md:space-y-5">
@@ -252,8 +321,11 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
                 <p className="profile-name text-sm font-semibold leading-tight mt-0.5">
                   {displayName}
                 </p>
-                <h1 className="agenda-title text-[34px] md:text-4xl font-bold leading-[0.95] mt-4 md:mt-2">Mi Agenda</h1>
-                <p className="text-sm font-semibold mt-1 capitalize">{monthTitle}</p>
+                <h1 className="agenda-title mt-4 md:mt-2 font-extrabold">
+                  <span className="text-[34px] tracking-tight dark:hidden">Mi agenda</span>
+                  <span className="hidden text-base dark:inline">Tareas</span>
+                </h1>
+                <p className="month-title text-sm mt-1 capitalize">{monthTitle}</p>
               </div>
             </div>
           </div>
@@ -266,50 +338,30 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
                 onClick={toggleTheme}
                 aria-label="Cambiar tema"
                 title="Cambiar tema"
-                className="inline-flex p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="header-button inline-flex items-center justify-center w-11 h-11 rounded-[14px] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
               >
                 <Sun className="w-4 h-4 dark:hidden" />
                 <Moon className="hidden w-4 h-4 dark:block" />
               </button>
               <button
+                data-action="sync"
                 onClick={loadData}
                 disabled={loading}
                 aria-label="Refrescar agenda"
                 title="Sincronizar"
-                className="inline-flex p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+                className="header-button inline-flex items-center justify-center w-11 h-11 rounded-[14px] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               </button>
               <button
                 type="button"
+                data-action="logout"
                 onClick={handleLogout}
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
-                className="inline-flex p-2 rounded-lg text-red-600/80 dark:text-red-400/90 hover:bg-red-50 dark:hover:bg-red-950/40"
+                className="header-button inline-flex items-center justify-center w-11 h-11 rounded-[14px]"
               >
                 <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="segmented-filter w-full sm:w-auto inline-flex rounded-[20px] p-1.5">
-              <button
-                onClick={() => setDateFilter('week')}
-                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-[15px] text-sm font-semibold transition ${
-                  dateFilter === 'week'
-                    ? 'bg-blue-600 text-white'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                }`}
-              >
-                Semana
-              </button>
-              <button
-                onClick={() => setDateFilter('all_pending')}
-                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-[15px] text-sm font-semibold transition ${
-                  dateFilter === 'all_pending'
-                    ? 'bg-blue-600 text-white'
-                    : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                }`}
-              >
-                Todas las pendientes
               </button>
             </div>
             {dateFilter === 'week' && (
@@ -354,57 +406,8 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
           </div>
         )}
 
-        {/* Buscador general */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Buscar tarea o nota..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="agenda-search w-full rounded-[15px] pl-10 pr-10 py-3 text-sm focus:outline-none"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
-        {/* Filtros por categoría */}
-        <div className="category-strip flex items-center gap-2 overflow-x-auto pb-1">
-          <button
-            onClick={() => setSelectedCategory('all')}
-            className={`category-pill px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${
-              selectedCategory === 'all'
-                ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900'
-                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800'
-            }`}
-          >
-            Todas
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`category-pill px-4 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${
-                selectedCategory === cat.id
-                  ? 'text-white border-transparent'
-                  : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
-              }`}
-              style={
-                selectedCategory === cat.id ? { backgroundColor: cat.color } : undefined
-              }
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
-
         {/* Grilla Semanal o Todas las Pendientes */}
+        {(dateFilter === 'all_pending' || loading || !currentMonday) && filters}
         {loading || !currentMonday || weekDays.length === 0 ? (
           <div className="text-center py-20 text-sm text-zinc-500">Cargando agenda...</div>
         ) : dateFilter === 'all_pending' ? (
@@ -423,6 +426,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
           />
         ) : (
           <WeeklyGrid
+            filters={filters}
             weekDays={weekDays}
             tasks={filteredTasks}
             categories={categories}

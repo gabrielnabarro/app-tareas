@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, type ReactNode, useEffect } from 'react';
 import { Check, Clock, Plus, Trash2 } from 'lucide-react';
 import { Category, Task } from '@/lib/types';
 import { occursOnDate, toISODate } from '@/lib/recurrence';
 
 interface WeeklyGridProps {
+  filters: ReactNode;
   weekDays: Date[];
   tasks: Task[];
   categories: Category[];
@@ -21,6 +22,7 @@ interface WeeklyGridProps {
 const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 export default function WeeklyGrid({
+  filters,
   weekDays,
   tasks,
   categories,
@@ -59,13 +61,13 @@ export default function WeeklyGrid({
         key={`${task.id}-${dateStr}`}
         className={`group flex items-start gap-2.5 p-2.5 rounded-xl border transition ${
           completed
-            ? 'bg-zinc-50/70 dark:bg-zinc-900/40 border-zinc-200/60 dark:border-zinc-800/60 opacity-60'
-            : 'bg-white dark:bg-[#11182f] border-zinc-200 dark:border-[#28324a] shadow-xs hover:border-indigo-400/60'
+            ? 'task-card done'
+            : 'task-card'
         }`}
       >
         <button
           onClick={() => onToggleComplete(task.id, dateStr)}
-          className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${
+          className={`flex-shrink-0 w-11 h-11 rounded-full border-2 flex items-center justify-center transition ${
             completed ? 'border-transparent text-white' : 'hover:scale-105'
           }`}
           style={{
@@ -73,12 +75,12 @@ export default function WeeklyGrid({
             backgroundColor: completed ? cat?.color || '#007AFF' : 'transparent',
           }}
         >
-          {completed && <Check className="w-3 h-3 stroke-[3]" />}
+          {completed && <Check className="w-4 h-4 stroke-[3]" />}
         </button>
 
         <div className="flex-1 min-w-0 cursor-pointer" onClick={() => onEditTask(task)}>
           <p
-            className={`text-sm font-medium leading-snug break-words ${
+            className={`task-name font-bold leading-snug break-words ${
               completed ? 'line-through text-zinc-400' : 'text-zinc-900 dark:text-zinc-100'
             }`}
           >
@@ -86,13 +88,13 @@ export default function WeeklyGrid({
           </p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
             {task.due_time && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] text-zinc-500">
+              <span className="inline-flex items-center gap-0.5 task-meta text-[13px]">
                 <Clock className="w-3 h-3" /> {task.due_time.slice(0, 5)}
               </span>
             )}
             {cat && (
               <span
-                className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md"
+                className="task-category text-[13px] font-bold px-1.5 py-0.5 rounded-md"
                 style={{ backgroundColor: `${cat.color}18`, color: cat.color }}
               >
                 {cat.name}
@@ -109,7 +111,7 @@ export default function WeeklyGrid({
           }}
           aria-label="Eliminar tarea"
           title="Eliminar tarea"
-          className="flex-shrink-0 p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+          className="delete-button flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
         >
           <Trash2 className="w-4 h-4" />
         </button>
@@ -127,11 +129,15 @@ export default function WeeklyGrid({
         .sort((a, b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99'))
     : [];
 
+  const doneCount = mobileTasks.filter((t) =>
+    completionsSet.has(`${t.id}_${activeMobileDateStr}`)
+  ).length;
+
   return (
     <>
       {/* VISTA MOBILE (< 768px) */}
       <div
-        className="md:hidden space-y-4"
+        className="md:hidden"
         onTouchStart={(event) => {
           const touch = event.touches[0];
           setTouchStartX(touch.clientX);
@@ -152,7 +158,7 @@ export default function WeeklyGrid({
         }}
       >
         {/* Tira de días tipo iOS */}
-        <div className="grid grid-cols-7 gap-1 bg-[#f1f1f5] dark:bg-[#10182f] p-1.5 rounded-2xl">
+        <div className="week-strip grid grid-cols-7 gap-1 p-1.5 rounded-[22px]">
           {weekDays.map((day) => {
             const dStr = toISODate(day);
             const isToday = todayStr !== '' && dStr === todayStr;
@@ -165,10 +171,10 @@ export default function WeeklyGrid({
                 onClick={() => setSelectedMobileDay(dStr)}
                 className={`flex flex-col items-center py-2 rounded-xl transition ${
                   isSelected
-                    ? 'bg-gradient-to-br from-[#6258ee] to-[#4f46dc] dark:bg-none dark:bg-[#11182f] text-white shadow-sm'
+                    ? 'day-active'
                     : isToday
                     ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
-                    : 'text-zinc-600 dark:text-zinc-300'
+                    : ''
                 }`}
               >
                 <span className="text-[10px] font-medium uppercase">{DAY_NAMES[day.getDay()]}</span>
@@ -183,7 +189,23 @@ export default function WeeklyGrid({
           })}
         </div>
 
-        {/* Lista de tareas del día seleccionado */}
+      </div>
+
+      <div className="my-3.5">{filters}</div>
+
+      {/* Lista de tareas del día seleccionado */}
+      <div className="md:hidden">
+        {mobileTasks.length > 0 && (
+          <div className="mb-3">
+            <div className="flex justify-between gap-2 mb-2">
+              <b>{activeMobileDate.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' })}</b>
+              <span className="muted">{doneCount} de {mobileTasks.length} hechas</span>
+            </div>
+            <div className="progress-track h-1.5 rounded-full overflow-hidden">
+              <div className="progress-fill h-full" style={{ width: `${(doneCount / mobileTasks.length) * 100}%` }} />
+            </div>
+          </div>
+        )}
         <div className="space-y-2.5">
           {mobileTasks.length === 0 ? (
             <div className="text-center py-10 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700">

@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Agenda personal semanal con recordatorios',
     start_url: '/',
     display: 'standalone',
-    background_color: '#09090b',
-    theme_color: '#2563eb',
+    background_color: '#010C13',
+    theme_color: '#4B45D6',
     icons: [
       {
         src: '/icon.svg',
