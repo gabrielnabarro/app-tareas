@@ -11,9 +11,25 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     const completeLogin = async () => {
       const code = new URL(window.location.href).searchParams.get('code');
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const accessToken = hashParams.get('access_token');
 
       if (code) {
         const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) {
+          setErrorMsg(error.message);
+          return;
+        }
+      } else if (accessToken) {
+        const refreshToken = hashParams.get('refresh_token');
+        if (!refreshToken) {
+          setErrorMsg('No se pudo completar el inicio de sesión.');
+          return;
+        }
+        const { error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
         if (error) {
           setErrorMsg(error.message);
           return;
