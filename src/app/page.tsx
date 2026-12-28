@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, LogOut, Moon, Plus, RefreshCw, Search, Sun, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Moon, Plus, RefreshCw, Search, Settings, Sun, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { Category, Task, TaskCompletion } from '@/lib/types';
@@ -10,6 +10,7 @@ import AllTasksList from '@/components/AllTasksList';
 import TaskModal from '@/components/TaskModal';
 import PushNotificationButton from '@/components/PushNotificationButton';
 import AuthScreen from '@/components/AuthScreen';
+import CategorySettingsModal from '@/components/CategorySettingsModal';
 
 function getMonday(date: Date): Date {
   const d = new Date(date);
@@ -34,6 +35,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [defaultModalDate, setDefaultModalDate] = useState<string | undefined>(undefined);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Calcula la fecha recién en el navegador del usuario
   useEffect(() => {
@@ -220,6 +222,10 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
       void supabase.auth.signOut();
     }
   };
+  const handleCategoriesChanged = async () => {
+    setSelectedCategory('all');
+    await loadData();
+  };
 
   if (authLoading) {
     return (
@@ -337,6 +343,15 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
           <div className="flex flex-wrap items-center gap-2">
             <PushNotificationButton />
             <div className="header-actions inline-flex items-center gap-0.5 rounded-xl p-1">
+              <button
+                type="button"
+                onClick={() => setIsSettingsOpen(true)}
+                aria-label="Configuración"
+                title="Configuración"
+                className="header-button inline-flex items-center justify-center w-11 h-11 rounded-[14px] text-zinc-600 dark:text-zinc-300"
+              >
+                <Settings className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -476,6 +491,14 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
         categories={categories}
         initialTask={editingTask}
         defaultDate={defaultModalDate}
+      />
+
+      <CategorySettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        categories={categories}
+        userId={user.id}
+        onChanged={handleCategoriesChanged}
       />
     </main>
   );

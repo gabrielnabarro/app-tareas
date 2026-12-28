@@ -200,7 +200,7 @@ export default function TaskModal({
           </div>
 
           <div>
-            <label className="task-field-label block text-sm font-semibold mb-2">Lista</label>
+            <label className="task-field-label block text-sm font-semibold mb-2">Categorías</label>
             <div className="flex gap-2 overflow-x-auto pb-1">
               <button
                 type="button"
