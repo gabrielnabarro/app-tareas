@@ -282,6 +282,47 @@ html.dark body {
     min-width: 0;
     max-width: 100%;
   }
+
+  .task-modal form {
+    overflow-x: hidden;
+  }
+
+  .task-title-input,
+  .task-native-control,
+  .task-modal select {
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+    line-height: 52px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .task-native-control {
+    display: block;
+    overflow: hidden;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .task-native-control::-webkit-date-and-time-value,
+  .task-native-control::-webkit-datetime-edit {
+    min-height: 50px;
+    height: 50px;
+    line-height: 50px;
+    text-align: left;
+  }
+
+  .task-native-control::-webkit-datetime-edit-fields-wrapper {
+    height: 50px;
+    line-height: 50px;
+    vertical-align: middle;
+  }
+
+  .task-native-control::-webkit-datetime-edit {
+    display: inline-flex;
+    align-items: center;
+  }
 }
 
 .task-native-control {
@@ -290,6 +331,7 @@ html.dark body {
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .task-native-control::-webkit-calendar-picker-indicator {
