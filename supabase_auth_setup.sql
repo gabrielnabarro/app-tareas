@@ -63,3 +63,51 @@ CREATE TRIGGER create_default_categories_on_signup
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.create_default_categories();
+
+CREATE TABLE IF NOT EXISTS public.legacy_data_claim (
+  id boolean PRIMARY KEY DEFAULT true,
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  claimed_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT legacy_data_claim_singleton CHECK (id)
+);
+
+ALTER TABLE public.legacy_data_claim ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION public.claim_legacy_data()
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  current_user_id uuid := auth.uid();
+  claimed_user_id uuid;
+BEGIN
+  IF current_user_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+
+  LOCK TABLE public.legacy_data_claim IN ACCESS EXCLUSIVE MODE;
+
+  SELECT user_id INTO claimed_user_id
+  FROM public.legacy_data_claim
+  WHERE id = true;
+
+  IF claimed_user_id IS NOT NULL THEN
+    RETURN claimed_user_id;
+  END IF;
+
+  UPDATE public.categories SET user_id = current_user_id WHERE user_id IS NULL;
+  UPDATE public.tasks SET user_id = current_user_id WHERE user_id IS NULL;
+  UPDATE public.task_completions SET user_id = current_user_id WHERE user_id IS NULL;
+  UPDATE public.push_subscriptions SET user_id = current_user_id WHERE user_id IS NULL;
+
+  INSERT INTO public.legacy_data_claim (id, user_id)
+  VALUES (true, current_user_id);
+
+  RETURN current_user_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.claim_legacy_data() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.claim_legacy_data() TO authenticated;

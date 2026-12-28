@@ -76,6 +76,9 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
     if (!user) return;
     setLoading(true);
     setErrorMsg(null);
+
+    await supabase.rpc('claim_legacy_data');
+
     const [catRes, taskRes, compRes] = await Promise.all([
       supabase.from('categories').select('*').eq('user_id', user.id).order('sort_order'),
       supabase.from('tasks').select('*').eq('user_id', user.id).eq('is_archived', false),
