@@ -59,7 +59,7 @@ export default function WeeklyGrid({
     return (
       <div
         key={`${task.id}-${dateStr}`}
-        className={`group flex items-start gap-2.5 p-2.5 rounded-xl border transition ${
+        className={`group task-card-row flex items-start gap-1.5 lg:gap-1.5 p-2 rounded-xl border transition ${
           completed
             ? 'task-card done'
             : 'task-card'
@@ -67,7 +67,7 @@ export default function WeeklyGrid({
       >
         <button
           onClick={() => onToggleComplete(task.id, dateStr)}
-          className={`flex-shrink-0 w-11 h-11 rounded-full border-2 flex items-center justify-center transition ${
+          className={`task-check flex-shrink-0 w-8 h-8 lg:w-8 lg:h-8 rounded-full border-2 flex items-center justify-center transition ${
             completed ? 'border-transparent text-white' : 'hover:scale-105'
           }`}
           style={{
@@ -80,7 +80,7 @@ export default function WeeklyGrid({
 
         <div className="flex-1 min-w-0 cursor-pointer" onClick={() => onEditTask(task)}>
           <p
-            className={`task-name font-bold leading-snug ${
+            className={`task-name font-bold leading-[1.15] text-[12px] lg:text-[12px] break-words ${
               completed ? 'line-through text-zinc-400' : 'text-zinc-900 dark:text-zinc-100'
             }`}
           >
@@ -88,13 +88,13 @@ export default function WeeklyGrid({
           </p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
             {task.due_time && (
-              <span className="inline-flex items-center gap-0.5 task-meta text-[13px]">
+              <span className="inline-flex items-center gap-0.5 task-meta text-[11px] lg:text-[11px]">
                 <Clock className="w-3 h-3" /> {task.due_time.slice(0, 5)}
               </span>
             )}
             {cat && (
               <span
-                className="task-category text-[13px] font-bold px-1.5 py-0.5 rounded-md"
+                className="task-category text-[11px] lg:text-[11px] font-bold px-1 py-0.5 rounded-md"
                 style={{ backgroundColor: `${cat.color}18`, color: cat.color }}
               >
                 {cat.name}
@@ -111,7 +111,7 @@ export default function WeeklyGrid({
           }}
           aria-label="Eliminar tarea"
           title="Eliminar tarea"
-          className="delete-button flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+          className="delete-button flex-shrink-0 w-7 h-7 lg:w-7 lg:h-7 flex items-center justify-center rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
         >
           <Trash2 className="w-4 h-4" />
         </button>

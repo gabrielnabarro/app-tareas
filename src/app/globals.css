@@ -361,7 +361,7 @@ body, html.dark body, .agenda-shell, .dark .agenda-shell { background: var(--bg)
 .segmented-filter, .dark .segmented-filter { background: var(--l); }
 .segmented-filter button { color: var(--i); }
 .segmented-filter button.segment-active { background: var(--s); }
-.dark .segmented-filter button, .dark .category-pill, .dark .week-strip span, .dark .task-name, .dark .task-meta, .dark .task-category { font-size: 1rem; color: var(--i) !important; }
+.dark .segmented-filter button, .dark .category-pill, .dark .week-strip span, .dark .task-name, .dark .task-meta, .dark .task-category { color: var(--i) !important; }
 .agenda-search, .dark .agenda-search, .week-strip, .task-card { background: var(--s); color: var(--i); border-color: var(--l); }
 .category-pill, .dark .category-pill, .category-choice, .dark .category-choice { background: var(--s); color: var(--i); }
 .category-pill.selected, .dark .category-pill.selected { background: var(--i); color: var(--bg); }
@@ -375,11 +375,36 @@ body, html.dark body, .agenda-shell, .dark .agenda-shell { background: var(--bg)
 }
 .task-card .task-name {
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
   word-break: normal;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
+}
+
+.task-card-row {
+  min-width: 0;
+  align-items: flex-start;
+}
+
+.task-card-row .task-check svg,
+.task-card-row .delete-button svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .task-card-row {
+    padding: 0.5rem;
+  }
+
+  .task-card-row .task-name {
+    font-size: 12px;
+  }
+
+  .task-card-row .task-meta,
+  .task-card-row .task-category {
+    font-size: 11px;
+  }
 }
 .dark .delete-button { color: #ff0000; }
 .floating-add, .dark .floating-add { background: var(--add-fill); color: var(--on); }
