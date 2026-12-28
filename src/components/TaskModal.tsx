@@ -9,7 +9,7 @@ interface TaskModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (taskData: Partial<Task>) => Promise<void>;
-  onDelete?: (taskId: string) => Promise<void>;
+  onDelete?: (taskId: string) => Promise<boolean>;
   categories: Category[];
   initialTask?: Task | null;
   defaultDate?: string;
@@ -226,23 +226,9 @@ export default function TaskModal({
             </div>
           </div>
 
-          <div className={`grid gap-3 ${recurrenceType !== 'custom' ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            <div className="order-2 sm:order-2">
-              <label className="task-field-label block text-sm font-semibold mb-2">Hora</label>
-              <div className="relative">
-                <input
-                  type="time"
-                  required
-                  value={dueTime}
-                  onChange={(e) => setDueTime(e.target.value)}
-                  className="task-native-control block h-11 w-full min-w-0 max-w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <Clock className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
-              </div>
-            </div>
-
+          <div className="task-date-time-grid grid grid-cols-1 gap-3">
             {recurrenceType !== 'custom' && (
-              <div className="order-1 sm:order-1">
+              <div>
                 <label className="task-field-label block text-sm font-semibold mb-2">
                   {recurrenceType === 'once' ? 'Fecha' : 'Fecha de inicio'}
                 </label>
@@ -252,12 +238,26 @@ export default function TaskModal({
                     required
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="task-native-control block h-11 w-full min-w-0 max-w-full rounded-xl bg-zinc-100 dark:bg-zinc-800 px-3 pr-10 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="task-native-control block h-12 w-full min-w-0 max-w-full rounded-xl px-3 pr-10 text-sm focus:outline-none"
                   />
                   <CalendarDays className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
                 </div>
               </div>
             )}
+
+            <div>
+              <label className="task-field-label block text-sm font-semibold mb-2">Hora</label>
+              <div className="relative">
+                <input
+                  type="time"
+                  required
+                  value={dueTime}
+                  onChange={(e) => setDueTime(e.target.value)}
+                  className="task-native-control block h-12 w-full min-w-0 max-w-full rounded-xl px-3 pr-10 text-sm focus:outline-none"
+                />
+                <Clock className="pointer-events-none absolute right-3 top-1/2 w-4 h-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-300" />
+              </div>
+            </div>
           </div>
 
           {/* Frecuencia */}
@@ -385,8 +385,8 @@ export default function TaskModal({
                 onClick={async () => {
                   setErrorMsg(null);
                   try {
-                    await onDelete(initialTask.id);
-                    onClose();
+                    const deleted = await onDelete(initialTask.id);
+                    if (deleted) onClose();
                   } catch (err) {
                     setErrorMsg(
                       err instanceof Error ? err.message : 'No se pudo eliminar la tarea.'

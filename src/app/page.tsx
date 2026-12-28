@@ -175,6 +175,9 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   };
 
   const handleDeleteTask = async (taskId: string) => {
+    if (!window.confirm('¿Querés eliminar esta tarea? Esta acción no se puede deshacer.')) {
+      return false;
+    }
     const { error } = await supabase.from('tasks').delete().eq('id', taskId);
     if (error) {
       console.error('Error eliminando tarea:', error);
@@ -182,6 +185,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
       throw new Error(error.message);
     }
     await loadData();
+    return true;
   };
 
   const shiftWeek = (offsetDays: number) => {

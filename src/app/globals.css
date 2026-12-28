@@ -222,6 +222,24 @@ html.dark body {
 }
 
 @media (max-width: 639px) {
+  html {
+    font-size: 15px;
+  }
+
+  .agenda-shell {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .agenda-header {
+    width: 100%;
+  }
+
+  .agenda-title {
+    transform: scale(0.92);
+    transform-origin: left center;
+  }
+
   .task-modal {
     max-height: 94vh;
     border-radius: 28px 28px 0 0;
@@ -251,6 +269,19 @@ html.dark body {
   .task-modal-footer:has(> button) .task-modal-actions {
     flex: 1;
   }
+
+  .task-date-time-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .task-date-time-grid input,
+  .task-modal select,
+  .task-title-input,
+  .task-modal textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 .task-native-control {
@@ -275,7 +306,7 @@ html.dark body {
 :root { --bg:#F4F5FB; --s:#FFFFFF; --i:#171A2B; --m:#585D75; --a:#4B45D6; --on:#FFFFFF; --l:#E3E5F0; --track:#E3E5F0; --accent-fill:#4B45D6; --add-fill:#4B45D6; }
 html.dark { --bg:#010C13; --s:#1A1D30; --i:#F2F3FA; --m:#A9AEC6; --a:#A5A1FF; --on:#F2F3FA; --l:#2B2F48; --track:#A9AEC6; --accent-fill:linear-gradient(180deg,#8A7846,#28211a); --add-fill:linear-gradient(180deg,#8A7846 19%,#574921 60%); }
 body, html.dark body, .agenda-shell, .dark .agenda-shell { background: var(--bg); color: var(--i); }
-.dark .agenda-shell { box-shadow: inset 0 1px 2px #f2f3fa; }
+.dark .agenda-shell { box-shadow: none; }
 .agenda-title, .task-modal-title { font-family: inherit; }
 .muted, .task-meta { color: var(--m); }
 .dark .month-title { color: #ffc078; }
@@ -303,6 +334,6 @@ body, html.dark body, .agenda-shell, .dark .agenda-shell { background: var(--bg)
 .dark .task-modal { background: #010C13; }
 .category-choice { background: var(--bg); }
 .dark .category-choice { background: var(--s); }
-.dark .task-title-input { border: 2px solid #8A7846; }
+.dark .task-title-input { border: 2px solid #6258ee; }
 .dark .task-field-label { color: var(--i); }
 .task-field-label { font-family: inherit; font-size: 13px; }
