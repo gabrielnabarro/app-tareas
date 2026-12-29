@@ -18,14 +18,13 @@ interface SubscriptionRow {
 
 export function getServerSupabase() {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (serviceRoleKey) {
-    return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, serviceRoleKey);
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !serviceRoleKey) {
+    throw new Error(
+      'Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en las variables de entorno del servidor.'
+    );
   }
 
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, serviceRoleKey);
 }
 
 function ensureVapidConfigured() {
