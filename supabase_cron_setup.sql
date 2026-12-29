@@ -4,8 +4,11 @@
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
+delete from vault.secrets
+where name = 'mi_agenda_cron_secret';
+
 select vault.create_secret(
-  'REEMPLAZAR_CON_CRON_SECRET',
+  'mi-agenda-cron-2026-A7k9P2m',
   'mi_agenda_cron_secret',
   'Secreto usado por /api/cron/reminders'
 );
@@ -35,4 +38,10 @@ select cron.schedule(
 
 -- Verificar el job creado:
 -- select * from cron.job where jobname = 'mi-agenda-reminders';
+--
+-- Verificar ejecuciones y respuestas:
+-- select * from cron.job_run_details
+-- where jobid = (select jobid from cron.job where jobname = 'mi-agenda-reminders')
+-- order by start_time desc
+-- limit 10;
 

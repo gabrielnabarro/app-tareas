@@ -56,7 +56,8 @@ export async function GET(req: Request) {
     }
 
     const completedIds = new Set((completionsRes.data || []).map((c) => c.task_id as string));
-    const dueTasks = ((tasksRes.data || []) as Task[]).filter((task) => {
+    const scheduledTasks = (tasksRes.data || []) as Task[];
+    const dueTasks = scheduledTasks.filter((task) => {
       if (!task.due_time || completedIds.has(task.id)) return false;
       if (task.due_time.slice(0, 5) > timeHHMM) return false;
       return occursOnDate(task, targetDate);
@@ -121,6 +122,8 @@ export async function GET(req: Request) {
       ok: true,
       date: dateStr,
       time: timeHHMM,
+      scheduled: scheduledTasks.length,
+      completedToday: completedIds.size,
       matched: dueTasks.length,
       notified: notifiedCount,
     });
@@ -131,3 +134,5 @@ export async function GET(req: Request) {
     );
   }
 }
+
+export const POST = GET;
