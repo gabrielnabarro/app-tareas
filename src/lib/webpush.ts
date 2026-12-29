@@ -18,10 +18,33 @@ interface SubscriptionRow {
 
 export function getServerSupabase() {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !serviceRoleKey) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
     throw new Error(
-      'Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en las variables de entorno del servidor.'
+      'Falta NEXT_PUBLIC_SUPABASE_URL en las variables de entorno del servidor.'
     );
+  }
+  if (!serviceRoleKey) {
+    throw new Error(
+      'Falta SUPABASE_SERVICE_ROLE_KEY en las variables de entorno del servidor.'
+    );
+  }
+
+  if (serviceRoleKey.startsWith('eyJ')) {
+    try {
+      const payloadPart = serviceRoleKey.split('.')[1];
+      const payload = JSON.parse(
+        Buffer.from(payloadPart, 'base64').toString('utf8')
+      ) as { role?: string };
+      if (payload.role && payload.role !== 'service_role') {
+        throw new Error(
+          `SUPABASE_SERVICE_ROLE_KEY contiene una clave "${payload.role}", no la clave service_role.`
+        );
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('SUPABASE_SERVICE_ROLE_KEY')) {
+        throw err;
+      }
+    }
   }
 
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, serviceRoleKey);
