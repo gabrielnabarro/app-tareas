@@ -29,6 +29,12 @@ export function getServerSupabase() {
     );
   }
 
+  if (serviceRoleKey.startsWith('sb_publishable_')) {
+    throw new Error(
+      'SUPABASE_SERVICE_ROLE_KEY contiene una clave publicable; falta la clave secret/service_role.'
+    );
+  }
+
   if (serviceRoleKey.startsWith('eyJ')) {
     try {
       const payloadPart = serviceRoleKey.split('.')[1];
