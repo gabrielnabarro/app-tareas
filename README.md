@@ -24,7 +24,11 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Recordatorios push
 
-El cron debe configurarse con estas variables en el entorno de producción:
+El proyecto usa Supabase `pg_cron` para evitar el límite de cron jobs de Vercel Hobby.
+El SQL de configuración está en [supabase_cron_setup.sql](</d:/App Tareas/mi-agenda/supabase_cron_setup.sql>) y ejecuta
+`/api/cron/reminders` cada cinco minutos.
+
+El endpoint debe recibir estas variables en el entorno de producción:
 
 - `CRON_SECRET`: protege el endpoint `/api/cron/reminders`.
 - `SUPABASE_SERVICE_ROLE_KEY`: permite al cron leer tareas y completadas a pesar de las políticas RLS.
