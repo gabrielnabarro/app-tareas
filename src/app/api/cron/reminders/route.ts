@@ -19,6 +19,7 @@ function getArgentinaNowParts() {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
+    hourCycle: 'h23',
   }).format(now);
 
   return {
@@ -57,7 +58,7 @@ export async function GET(req: Request) {
     const completedIds = new Set((completionsRes.data || []).map((c) => c.task_id as string));
     const dueTasks = ((tasksRes.data || []) as Task[]).filter((task) => {
       if (!task.due_time || completedIds.has(task.id)) return false;
-      if (task.due_time.slice(0, 5) !== timeHHMM) return false;
+      if (task.due_time.slice(0, 5) > timeHHMM) return false;
       return occursOnDate(task, targetDate);
     });
 
@@ -71,7 +72,7 @@ export async function GET(req: Request) {
           {
             task_id: task.id,
             notify_date: dateStr,
-            notify_time: timeHHMM,
+            notify_time: task.due_time!.slice(0, 5),
           },
           { onConflict: 'task_id,notify_date,notify_time', ignoreDuplicates: true }
         )
@@ -86,16 +87,33 @@ export async function GET(req: Request) {
         continue;
       }
 
-      const pushResult = await sendPushToAll({
-        title: `⏰ ${task.title}`,
-        body: task.notes ? task.notes : `Programada para las ${timeHHMM}`,
-        url: '/',
-        tag: `task-${task.id}-${dateStr}-${timeHHMM}`,
-        taskId: task.id,
-      }, (task as Task & { user_id?: string }).user_id);
+      try {
+        const pushResult = await sendPushToAll({
+          title: `⏰ ${task.title}`,
+          body: task.notes ? task.notes : `Programada para las ${task.due_time!.slice(0, 5)}`,
+          url: '/',
+          tag: `task-${task.id}-${dateStr}-${task.due_time!.slice(0, 5)}`,
+          taskId: task.id,
+        }, task.user_id);
 
-      if (pushResult.sent > 0) {
-        notifiedCount += 1;
+        if (pushResult.sent > 0) {
+          notifiedCount += 1;
+        } else {
+          await supabase
+            .from('notification_logs')
+            .delete()
+            .eq('task_id', task.id)
+            .eq('notify_date', dateStr)
+            .eq('notify_time', task.due_time!.slice(0, 5));
+        }
+      } catch (err) {
+        console.error('Error enviando recordatorio:', err);
+        await supabase
+          .from('notification_logs')
+          .delete()
+          .eq('task_id', task.id)
+          .eq('notify_date', dateStr)
+          .eq('notify_time', task.due_time!.slice(0, 5));
       }
     }
 

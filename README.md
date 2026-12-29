@@ -22,6 +22,18 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Learn More
 
+## Recordatorios push
+
+El cron debe configurarse con estas variables en el entorno de producción:
+
+- `CRON_SECRET`: protege el endpoint `/api/cron/reminders`.
+- `SUPABASE_SERVICE_ROLE_KEY`: permite al cron leer tareas y completadas a pesar de las políticas RLS.
+- `NEXT_PUBLIC_SUPABASE_URL`: URL del proyecto Supabase.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: clave pública para las funciones existentes.
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`: claves del envío Web Push.
+
+No publiques `SUPABASE_SERVICE_ROLE_KEY` ni `VAPID_PRIVATE_KEY` en código o variables públicas.
+
 To learn more about Next.js, take a look at the following resources:
 
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
