@@ -44,4 +44,3 @@ select cron.schedule(
 -- where jobid = (select jobid from cron.job where jobname = 'mi-agenda-reminders')
 -- order by start_time desc
 -- limit 10;
-
