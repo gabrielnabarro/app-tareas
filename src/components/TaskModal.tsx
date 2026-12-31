@@ -13,6 +13,7 @@ interface TaskModalProps {
   categories: Category[];
   initialTask?: Task | null;
   defaultDate?: string;
+  initialTitle?: string;
 }
 
 const WEEK_DAYS = [
@@ -33,6 +34,7 @@ export default function TaskModal({
   categories,
   initialTask,
   defaultDate,
+  initialTitle = '',
 }: TaskModalProps) {
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -67,7 +69,7 @@ export default function TaskModal({
         setCustomDates(initialTask.custom_dates || []);
         setNewCustomDate(defaultDate || todayStr);
       } else {
-        setTitle('');
+        setTitle(initialTitle);
         setNotes('');
         setCategoryId(categories[0]?.id || '');
         setDueTime('');
@@ -80,7 +82,7 @@ export default function TaskModal({
         setNewCustomDate(defaultDate || todayStr);
       }
     }
-  }, [isOpen, initialTask, defaultDate, categories]);
+  }, [isOpen, initialTask, defaultDate, initialTitle, categories]);
 
   if (!isOpen) return null;
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, LogOut, Moon, Plus, RefreshCw, Search, Settings, Sun, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Moon, RefreshCw, Search, Settings, Sun, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { Category, Task, TaskCompletion } from '@/lib/types';
@@ -35,6 +35,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [defaultModalDate, setDefaultModalDate] = useState<string | undefined>(undefined);
+  const [defaultModalTitle, setDefaultModalTitle] = useState('');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Calcula la fecha recién en el navegador del usuario
@@ -460,27 +461,15 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
             onDeleteTask={(taskId) => {
               void handleDeleteTask(taskId).catch(() => {});
             }}
-            onNewTaskOnDate={(dateStr) => {
+            onNewTaskOnDate={(dateStr, title) => {
               setEditingTask(null);
               setDefaultModalDate(dateStr);
+              setDefaultModalTitle(title || '');
               setIsModalOpen(true);
             }}
           />
         )}
       </div>
-
-      {/* Botón flotante + Nueva tarea */}
-      <button
-        onClick={() => {
-          setEditingTask(null);
-          setDefaultModalDate(undefined);
-          setIsModalOpen(true);
-        }}
-        aria-label="Nueva tarea"
-        className="floating-add fixed bottom-6 right-6 z-40 w-14 h-14 rounded-2xl text-white shadow-lg active:scale-95 transition flex items-center justify-center"
-      >
-        <Plus className="w-7 h-7" />
-      </button>
 
       {/* Modal de Tarea */}
       <TaskModal
@@ -491,6 +480,7 @@ const [currentMonday, setCurrentMonday] = useState<Date | null>(null);
         categories={categories}
         initialTask={editingTask}
         defaultDate={defaultModalDate}
+        initialTitle={defaultModalTitle}
       />
 
       <CategorySettingsModal

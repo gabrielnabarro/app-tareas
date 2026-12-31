@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, type ReactNode, useEffect } from 'react';
-import { Check, Clock, Plus, Trash2 } from 'lucide-react';
+import { useState, useRef, type ReactNode, useEffect } from 'react';
+import { Check, Clock, Trash2 } from 'lucide-react';
 import { Category, Task } from '@/lib/types';
 import { occursOnDate, toISODate } from '@/lib/recurrence';
 
@@ -14,12 +14,56 @@ interface WeeklyGridProps {
   onToggleComplete: (taskId: string, dateStr: string) => void;
   onEditTask: (task: Task) => void;
   onDeleteTask: (taskId: string) => void;
-  onNewTaskOnDate: (dateStr: string) => void;
+  onNewTaskOnDate: (dateStr: string, title?: string) => void;
   onPreviousWeek: () => void;
   onNextWeek: () => void;
 }
 
 const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+function InlineTaskRow({
+  dateStr,
+  onStart,
+  autoFocus = false,
+}: {
+  dateStr: string;
+  onStart: (dateStr: string, title: string) => void;
+  autoFocus?: boolean;
+}) {
+  const [title, setTitle] = useState('');
+  const submittedRef = useRef(false);
+
+  const submit = () => {
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle || submittedRef.current) return;
+    submittedRef.current = true;
+    onStart(dateStr, trimmedTitle);
+  };
+
+  return (
+    <div
+      className="mt-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white/60 dark:bg-zinc-900/40"
+    >
+      <input
+        type="text"
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
+        onFocus={(event) => event.currentTarget.select()}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            submit();
+          }
+        }}
+        onBlur={submit}
+        autoFocus={autoFocus}
+        placeholder="Escribí el nombre de la tarea..."
+        aria-label={`Nueva tarea para ${dateStr}`}
+        className="w-full rounded-xl bg-transparent px-3 py-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
+      />
+    </div>
+  );
+}
 
 export default function WeeklyGrid({
   filters,
@@ -207,19 +251,15 @@ export default function WeeklyGrid({
           </div>
         )}
         <div className="space-y-2.5">
-          {mobileTasks.length === 0 ? (
-            <div className="text-center py-10 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-700">
-              <p className="text-sm text-zinc-500">Sin tareas para este día</p>
-              <button
-                onClick={() => onNewTaskOnDate(activeMobileDateStr)}
-                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue-600"
-              >
-                <Plus className="w-4 h-4" /> Agregar tarea
-              </button>
-            </div>
-          ) : (
-            mobileTasks.map((t) => renderTaskCard(t, activeMobileDateStr))
+          {mobileTasks.length === 0 && (
+            <p className="text-center py-3 text-sm text-zinc-500">Sin tareas para este día</p>
           )}
+          {mobileTasks.map((t) => renderTaskCard(t, activeMobileDateStr))}
+          <InlineTaskRow
+            dateStr={activeMobileDateStr}
+            autoFocus
+            onStart={(dateStr, title) => onNewTaskOnDate(dateStr, title)}
+          />
         </div>
       </div>
 
@@ -260,17 +300,14 @@ export default function WeeklyGrid({
                     {day.getDate()}
                   </span>
                 </div>
-                <button
-                  onClick={() => onNewTaskOnDate(dStr)}
-                  className="p-1 rounded-lg hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-500"
-                  title="Agregar tarea este día"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
               </div>
 
               <div className="space-y-2 flex-1">
                 {dayTasks.map((t) => renderTaskCard(t, dStr))}
+                <InlineTaskRow
+                  dateStr={dStr}
+                  onStart={(dateStr, title) => onNewTaskOnDate(dateStr, title)}
+                />
               </div>
             </div>
           );
