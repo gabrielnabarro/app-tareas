@@ -24,20 +24,17 @@ const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 function InlineTaskRow({
   dateStr,
   onStart,
-  autoFocus = false,
 }: {
   dateStr: string;
   onStart: (dateStr: string, title: string) => void;
-  autoFocus?: boolean;
 }) {
   const [title, setTitle] = useState('');
-  const submittedRef = useRef(false);
 
   const submit = () => {
     const trimmedTitle = title.trim();
-    if (!trimmedTitle || submittedRef.current) return;
-    submittedRef.current = true;
+    if (!trimmedTitle) return;
     onStart(dateStr, trimmedTitle);
+    setTitle('');
   };
 
   return (
@@ -56,7 +53,6 @@ function InlineTaskRow({
           }
         }}
         onBlur={submit}
-        autoFocus={autoFocus}
         placeholder="Escribí el nombre de la tarea..."
         aria-label={`Nueva tarea para ${dateStr}`}
         className="w-full rounded-xl bg-transparent px-3 py-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
@@ -257,7 +253,6 @@ export default function WeeklyGrid({
           {mobileTasks.map((t) => renderTaskCard(t, activeMobileDateStr))}
           <InlineTaskRow
             dateStr={activeMobileDateStr}
-            autoFocus
             onStart={(dateStr, title) => onNewTaskOnDate(dateStr, title)}
           />
         </div>
