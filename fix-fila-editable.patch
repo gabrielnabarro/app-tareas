@@ -1,0 +1,27 @@
+diff --git a/src/components/WeeklyGrid.tsx b/src/components/WeeklyGrid.tsx
+index 35d24de..0dad16a 100644
+--- a/src/components/WeeklyGrid.tsx
++++ b/src/components/WeeklyGrid.tsx
+@@ -1,6 +1,6 @@
+ 'use client';
+ 
+-import { useState, useRef, type ReactNode, useEffect } from 'react';
++import { useState, type ReactNode, useEffect } from 'react';
+ import { Check, Clock, Trash2 } from 'lucide-react';
+ import { Category, Task } from '@/lib/types';
+ import { occursOnDate, toISODate } from '@/lib/recurrence';
+@@ -31,12 +31,11 @@ function InlineTaskRow({
+   autoFocus?: boolean;
+ }) {
+   const [title, setTitle] = useState('');
+-  const submittedRef = useRef(false);
+ 
+   const submit = () => {
+     const trimmedTitle = title.trim();
+-    if (!trimmedTitle || submittedRef.current) return;
+-    submittedRef.current = true;
++    if (!trimmedTitle) return;
++    setTitle('');
+     onStart(dateStr, trimmedTitle);
+   };
+ 

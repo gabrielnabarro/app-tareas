@@ -39,7 +39,7 @@ function InlineTaskRow({
 
   return (
     <div
-      className="mt-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white/60 dark:bg-zinc-900/40"
+      className="inline-task-row mt-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white/60 dark:bg-zinc-900/40"
     >
       <input
         type="text"

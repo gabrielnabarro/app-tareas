@@ -1,0 +1,74 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index 5b90f8c..7e7275f 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -415,3 +415,56 @@ body, html.dark body, .agenda-shell, .dark .agenda-shell { background: var(--bg)
+ .dark .task-title-input { border: 2px solid #6258ee; }
+ .dark .task-field-label { color: var(--i); }
+ .task-field-label { font-family: inherit; font-size: 13px; }
++
++/* ── Movimiento ─────────────────────────────────────────── */
++:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
++
++@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
++@keyframes fade { from { opacity: 0; } }
++@keyframes sheet { from { opacity: 0; transform: translateY(40px) scale(0.97); } }
++@keyframes pop { 50% { transform: scale(1.35); } }
++
++/* Entrada escalonada de columnas y tareas */
++.agenda-shell .lg\:grid-cols-7 > div { animation: rise 0.45s var(--ease-out) backwards; }
++.lg\:grid-cols-7 > div:nth-child(2) { animation-delay: 40ms; }
++.lg\:grid-cols-7 > div:nth-child(3) { animation-delay: 80ms; }
++.lg\:grid-cols-7 > div:nth-child(4) { animation-delay: 120ms; }
++.lg\:grid-cols-7 > div:nth-child(5) { animation-delay: 160ms; }
++.lg\:grid-cols-7 > div:nth-child(6) { animation-delay: 200ms; }
++.lg\:grid-cols-7 > div:nth-child(7) { animation-delay: 240ms; }
++.task-card { animation: rise 0.35s var(--ease-out) backwards; }
++
++/* Popups: fondo que aparece y panel que sube */
++[aria-modal="true"] { animation: fade 0.25s ease-out; }
++[aria-modal="true"] .task-modal { animation: sheet 0.4s var(--ease-out); }
++
++/* Respuesta al pasar el mouse y al tocar */
++.task-card, .category-pill, .header-button, .week-arrow, .week-today,
++.floating-add, .task-save-button, .category-choice, .inline-task-row {
++  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out),
++    background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
++}
++@media (hover: hover) {
++  .task-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgb(30 41 90 / 0.35); }
++  .header-button:hover, .category-pill:hover, .floating-add:hover { transform: translateY(-2px); }
++}
++.category-pill:active, .header-button:active, .week-arrow:active, .week-today:active,
++.floating-add:active, .task-save-button:active, .category-choice:active { transform: scale(0.95); }
++
++.inline-task-row:focus-within {
++  border-style: solid;
++  border-color: #6366f1;
++  box-shadow: 0 0 0 3px rgb(99 102 241 / 0.18);
++}
++
++/* Al completar una tarea, el tilde rebota */
++.task-check svg { animation: pop 0.35s var(--ease-out); }
++.progress-fill { transition: width 0.6s var(--ease-out); }
++
++@media (prefers-reduced-motion: reduce) {
++  *, *::before, *::after {
++    animation-duration: 1ms !important;
++    animation-delay: 0ms !important;
++    transition-duration: 1ms !important;
++  }
++}
+diff --git a/src/components/WeeklyGrid.tsx b/src/components/WeeklyGrid.tsx
+index 08103f3..ed57166 100644
+--- a/src/components/WeeklyGrid.tsx
++++ b/src/components/WeeklyGrid.tsx
+@@ -39,7 +39,7 @@ function InlineTaskRow({
+ 
+   return (
+     <div
+-      className="mt-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white/60 dark:bg-zinc-900/40"
++      className="inline-task-row mt-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white/60 dark:bg-zinc-900/40"
+     >
+       <input
+         type="text"
